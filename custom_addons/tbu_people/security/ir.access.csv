@@ -1,0 +1,14 @@
+id,name,model_id,group_id/id,operation,domain
+access_tbu_student_academic_office,tbu.student academic_office,tbu.student,tbu_base.group_tbu_academic_office,crud,
+access_tbu_student_sys_admin,tbu.student sys_admin read,tbu.student,tbu_base.group_tbu_sys_admin,r,
+access_tbu_student_faculty_leader,tbu.student faculty_leader read own,tbu.student,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_student_accountant,tbu.student accountant read billing,tbu.student,tbu_base.group_tbu_accountant,r,
+access_tbu_student_portal_self,tbu.student student read own,tbu.student,tbu_base.group_tbu_student,r,"[('user_id', '=', user.id)]"
+access_tbu_lecturer_academic_office,tbu.lecturer academic_office,tbu.lecturer,tbu_base.group_tbu_academic_office,crud,
+access_tbu_lecturer_sys_admin,tbu.lecturer sys_admin read,tbu.lecturer,tbu_base.group_tbu_sys_admin,r,
+access_tbu_lecturer_faculty_leader,tbu.lecturer faculty_leader read own,tbu.lecturer,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_lecturer_portal_self,tbu.lecturer lecturer read own,tbu.lecturer,tbu_base.group_tbu_lecturer,r,"[('user_id', '=', user.id)]"
+access_tbu_portal_account_wizard_academic_office,tbu.portal.account.wizard academic_office,tbu.portal.account.wizard,tbu_base.group_tbu_academic_office,crud,"[('create_uid', '=', user.id)]"
+access_tbu_portal_account_wizard_sys_admin,tbu.portal.account.wizard sys_admin,tbu.portal.account.wizard,tbu_base.group_tbu_sys_admin,crud,"[('create_uid', '=', user.id)]"
+access_tbu_portal_account_wizard_owner_restriction,tbu.portal.account.wizard owner restriction,tbu.portal.account.wizard,,crud,"[('create_uid', '=', user.id)]"
+access_hr_employee_tbu_academic_office,hr.employee tbu_academic_office read,hr.employee,tbu_base.group_tbu_academic_office,r,

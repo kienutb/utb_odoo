@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tbu_people_root"
+              name="Hồ sơ Nhân sự &amp; Sinh viên"
+              parent="tbu_base.menu_tbu_root"
+              sequence="40"
+              groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+
+    <menuitem id="menu_tbu_student"
+              name="Hồ sơ Sinh viên"
+              parent="menu_tbu_people_root"
+              action="action_tbu_student"
+              sequence="10"
+              groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+
+    <menuitem id="menu_tbu_lecturer"
+              name="Hồ sơ Giảng viên"
+              parent="menu_tbu_people_root"
+              action="action_tbu_lecturer"
+              sequence="20"
+              groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+
+    <menuitem id="menu_tbu_portal_account_wizard"
+              name="Cấp tài khoản Portal (Sandbox)"
+              parent="menu_tbu_people_root"
+              action="action_tbu_portal_account_wizard"
+              sequence="90"
+              groups="tbu_base.group_tbu_academic_office,tbu_base.group_tbu_sys_admin"/>
+</odoo>
