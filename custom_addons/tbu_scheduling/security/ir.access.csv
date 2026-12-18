@@ -9,3 +9,7 @@ access_tbu_class_schedule_sys_admin,tbu.class.schedule sys_admin read,tbu.class.
 access_tbu_class_schedule_faculty_leader,tbu.class.schedule faculty_leader read own,tbu.class.schedule,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids), ('semester_id.state', 'in', ('open', 'closed'))]"
 access_tbu_class_schedule_lecturer,tbu.class.schedule lecturer read assigned,tbu.class.schedule,tbu_base.group_tbu_lecturer,r,"[('effective_lecturer_id.user_id', '=', user.id), ('section_state', 'in', ('open', 'locked', 'closed'))]"
 access_tbu_class_schedule_student,tbu.class.schedule student read open,tbu.class.schedule,tbu_base.group_tbu_student,r,"[('section_state', '=', 'open'), ('section_id.active', '=', True)]"
+access_tbu_auto_schedule_wizard_academic_office,tbu.auto.schedule.wizard academic_office,tbu.auto.schedule.wizard,tbu_base.group_tbu_academic_office,crud,
+access_tbu_auto_schedule_wizard_owner_restriction,tbu.auto.schedule.wizard owner only,tbu.auto.schedule.wizard,,crud,"[('create_uid', '=', user.id)]"
+access_tbu_auto_schedule_wizard_line_academic_office,tbu.auto.schedule.wizard.line academic_office,tbu.auto.schedule.wizard.line,tbu_base.group_tbu_academic_office,crud,
+access_tbu_auto_schedule_wizard_line_owner_restriction,tbu.auto.schedule.wizard.line owner only,tbu.auto.schedule.wizard.line,,crud,"[('create_uid', '=', user.id)]"

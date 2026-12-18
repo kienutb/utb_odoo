@@ -498,3 +498,175 @@ Chạy độc lập qua `scripts/run_test.ps1 -Module tbu_scheduling` ở cả `
 | `TC-SCH-08` | Ma trận Phân quyền `.with_user()` đủ 8 nhóm (Chống IDOR) | Kiểm tra đủ 6 vai trò TBU + `base.group_user` thuần + `base.group_portal` thuần trên cả `tbu.class.section` và `tbu.class.schedule`: (a) `academic_office`: `crud`; (b) `sys_admin`: chỉ `r`; (c) `faculty_leader`: chỉ `r` lớp/lịch thuộc `tbu_faculty_ids` & học kỳ `open`/`closed`, chặn Khoa khác; (d) `lecturer`: chỉ `r` lớp/lịch được phân công (cả qua `section.lecturer_id` lẫn `schedule.lecturer_id`) với `state in ('open','locked','closed')`, chặn lớp GV khác & `draft`/`cancelled`; (e) `student`: chỉ `r` lớp/lịch `open`, chặn `draft`/`locked`/`closed`/`cancelled`; (f) `accountant`, `base.group_user`, `base.group_portal`: `AccessError` toàn phần. |
 | `TC-SCH-09` | Kiểm thử Cạnh tranh Đa Kết nối PostgreSQL (Multi-Connection Concurrency) | Mở các kết nối PostgreSQL độc lập (cursor/thread riêng với `threading.Barrier`, commit thật trên DB `tbu_test_*`, dọn sạch bản ghi test sau chạy): (a) 2+ kết nối đồng thời đặt 2 lớp khác nhau vào **cùng 1 phòng** trùng giờ -> đúng **1** kết nối thành công, kết nối còn lại bị chặn (`SerializationFailure` hoặc `ValidationError` sau retry), DB chỉ có đúng 1 buổi lịch (`0` double-booking); (b) 2+ kết nối đồng thời đặt 2 lớp ở 2 phòng khác nhau cho **cùng 1 giảng viên** trùng giờ -> đúng **1** kết nối thành công; (c) 2 kết nối đồng thời đặt lịch liên quan chéo `(Room A, Room B)` hoặc `(Room, Lecturer)` -> **0 deadlock**. |
 | `TC-SCH-10` | Tuân thủ XML View Odoo 20.0 & Upgrade Mode | Xác minh toàn bộ XML view không chứa `<tree>`, `attrs`, `states`; gọi `get_views` không lỗi; xác minh `menu_tbu_scheduling_root` (`sequence="60"`) tồn tại và ẩn với `accountant`; toàn bộ suite PASS ở cả `-Mode install` và `-Mode upgrade`. |
+
+---
+
+## Phụ lục: Mở rộng Wizard Xếp TKB Tự động & Lưới Thời khóa biểu (OWL 3)
+
+> **Phạm vi mở rộng:** Bổ sung 02 model `TransientModel` phục vụ xếp thời khóa biểu tự động theo luồng `Preview -> Apply`, 01 Public API trả dữ liệu lưới thời khóa biểu tuân thủ `ir.access` (0 `.sudo()`), 01 Client Action OWL 3 (`tbu_scheduling.timetable_grid`) và 02 menu mới dưới `menu_tbu_scheduling_root`. Không thay đổi cấu trúc/DAG hay hợp đồng bảo mật hiện hữu của `tbu_scheduling`.
+
+### A.1. Sơ đồ Quan hệ Mở rộng (`erDiagram`)
+
+```mermaid
+erDiagram
+    tbu_auto_schedule_wizard ||--o{ tbu_auto_schedule_wizard_line : "line_ids (cascade)"
+    tbu_semester ||--o{ tbu_auto_schedule_wizard : "semester_id (cascade)"
+    tbu_faculty |o--o{ tbu_auto_schedule_wizard : "faculty_id (set null)"
+    tbu_auto_schedule_wizard }o--o{ tbu_class_section : "section_ids"
+    tbu_auto_schedule_wizard }o--o{ tbu_room : "room_ids"
+    tbu_class_section ||--o{ tbu_auto_schedule_wizard_line : "section_id (cascade)"
+    tbu_time_slot |o--o{ tbu_auto_schedule_wizard_line : "start_slot_id / end_slot_id"
+    tbu_room |o--o{ tbu_auto_schedule_wizard_line : "room_id"
+```
+
+### A.2. Data Dictionary cho Wizard Xếp TKB Tự động
+
+#### A.2.1. Model `tbu.auto.schedule.wizard` (`TransientModel`)
+
+- **Bảng PostgreSQL:** `tbu_auto_schedule_wizard`
+- **`_description`:** `Trình hướng dẫn xếp thời khóa biểu tự động`
+
+| Field | Kiểu Odoo | `required` | `default` | `domain` / Thuộc tính | Mô tả nghiệp vụ |
+|---|---|---|---|---|---|
+| `semester_id` | `fields.Many2one('tbu.semester')` | `True` | — | `domain="[('state', 'in', ('draft', 'open'))]"`, `ondelete='cascade'` | Học kỳ cần xếp TKB |
+| `faculty_id` | `fields.Many2one('tbu.faculty')` | `False` | `False` | `ondelete='set null'` | Lọc tùy chọn theo Khoa quản lý học phần |
+| `section_ids` | `fields.Many2many('tbu.class.section')` | `False` | — | `domain="[('semester_id', '=', semester_id), ('state', 'in', ('draft', 'open'))]"` | Danh sách lớp chỉ định; để trống = lấy tất cả lớp có `state in ('draft', 'open')` và `active=True` thuộc `semester_id` (và `faculty_id` nếu chọn) |
+| `room_ids` | `fields.Many2many('tbu.room')` | `False` | — | `domain="[('active', '=', True)]"` | Danh sách phòng ứng viên; để trống = mọi phòng `active=True` |
+| `sessions_per_week` | `fields.Integer` | `True` | `1` | Ràng buộc `1 <= sessions_per_week <= 6` | Số buổi học/tuần cần xếp cho mỗi lớp |
+| `slots_per_session` | `fields.Integer` | `True` | `3` | Ràng buộc `1 <= slots_per_session <= 6` | Số tiết liên tiếp mỗi buổi (ghép các `tbu.time.slot` `active=True`, cùng `session`, `period_number` liên tiếp) |
+| `weekday_scope` | `fields.Selection` | `True` | `'mon_sat'` | `[('mon_sat','Thứ 2 – Thứ 7'), ('mon_fri','Thứ 2 – Thứ 6'), ('all','Cả tuần (Thứ 2 – CN)')]` | Phạm vi các thứ trong tuần được phép xếp lịch |
+| `only_unscheduled` | `fields.Boolean` | `False` | `True` | — | Chỉ xếp cho lớp chưa có buổi lịch nào trong `schedule_ids` |
+| `replace_draft_schedules` | `fields.Boolean` | `False` | `False` | — | Nếu bật: chỉ xóa lịch cũ của lớp ở trạng thái **`'draft'`** trước khi áp dụng; **cấm xóa** lịch của lớp `'open'`, `'locked'`, `'closed'`, `'cancelled'` |
+| `state` | `fields.Selection` | `True` | `'config'` | `readonly=True`: `[('config','Cấu hình'), ('preview','Xem trước'), ('done','Hoàn tất')]` | Trạng thái luồng `config -> preview -> done` |
+| `line_ids` | `fields.One2many('tbu.auto.schedule.wizard.line', 'wizard_id')` | `False` | — | — | Kết quả đề xuất từng buổi học & danh sách không xếp được |
+| `scheduled_count` | `fields.Integer` | `False` | `0` | `compute` (số dòng `status == 'proposed'`) | Số buổi đề xuất xếp được |
+| `unscheduled_count` | `fields.Integer` | `False` | `0` | `compute` (số dòng `status == 'unscheduled'`) | Số buổi/lớp không thể xếp được |
+| `summary_note` | `fields.Text` | `False` | `False` | `readonly=True` | Tóm tắt kết quả xem trước hoặc áp dụng |
+
+#### A.2.2. Model `tbu.auto.schedule.wizard.line` (`TransientModel`)
+
+- **Bảng PostgreSQL:** `tbu_auto_schedule_wizard_line`
+- **`_description`:** `Dòng đề xuất xếp thời khóa biểu tự động`
+
+| Field | Kiểu Odoo | `required` | Thuộc tính | Mô tả nghiệp vụ |
+|---|---|---|---|---|
+| `wizard_id` | `fields.Many2one('tbu.auto.schedule.wizard')` | `True` | `ondelete='cascade'`, `index=True` | Wizard chủ quản |
+| `section_id` | `fields.Many2one('tbu.class.section')` | `True` | `ondelete='cascade'`, `index=True` | Lớp học phần được xét |
+| `course_code` | `fields.Char` | `False` | `related='section_id.course_code'` (hoặc sao chép lúc preview), `readonly=True` | Mã học phần |
+| `section_code` | `fields.Char` | `False` | `related='section_id.code'`, `readonly=True` | Mã lớp học phần |
+| `lecturer_name` | `fields.Char` | `False` | `readonly=True` | Tên giảng viên phụ trách chính |
+| `day_of_week` | `fields.Selection` | `False` | `[('1','Thứ 2')..('7','Chủ nhật')]` | Thứ trong tuần được đề xuất |
+| `start_slot_id` | `fields.Many2one('tbu.time.slot')` | `False` | `ondelete='set null'` | Tiết bắt đầu |
+| `end_slot_id` | `fields.Many2one('tbu.time.slot')` | `False` | `ondelete='set null'` | Tiết kết thúc |
+| `room_id` | `fields.Many2one('tbu.room')` | `False` | `ondelete='set null'` | Phòng học đề xuất (Best-Fit) |
+| `start_date` | `fields.Date` | `False` | — | Ngày bắt đầu (`semester_id.start_date`) |
+| `end_date` | `fields.Date` | `False` | — | Ngày kết thúc (`semester_id.end_date`) |
+| `status` | `fields.Selection` | `True` | `[('proposed','Đề xuất'), ('unscheduled','Không xếp được')]`, `default='proposed'` | Trạng thái đề xuất |
+| `reason` | `fields.Char` | `False` | `readonly=True` | Lý do không xếp được (vd thiếu phòng đủ sức chứa, kín lịch GV/phòng, thiếu cụm tiết liên tiếp) |
+
+### A.3. Thuật toán `Preview -> Apply` & Ràng buộc Nghiệp vụ
+
+1. **Ràng buộc đầu vào (`@api.constrains`):**
+   - `sessions_per_week`: bắt buộc `1 <= sessions_per_week <= 6` (`ValidationError`).
+   - `slots_per_session`: bắt buộc `1 <= slots_per_session <= 6` (`ValidationError`).
+2. **Xây dựng cụm tiết liên tiếp hợp lệ (`slot blocks`):**
+   - Lấy các `tbu.time.slot` có `active=True`, nhóm theo `session`, sắp xếp theo `period_number asc, start_minute asc`.
+   - Ghép các cửa sổ trượt độ dài `slots_per_session` sao cho mọi tiết trong cụm cùng `session` và có `period_number` liên tiếp nhau (`p, p+1, ..., p+k-1`).
+3. **Sắp xếp lớp theo Most-Constrained-First (MCF):**
+   - Khóa sắp xếp giảm dần: **`(1 if sec.lecturer_id else 0, sec.max_capacity, -sec.id)`** (ưu tiên lớp đã có giảng viên, sĩ số lớn, và lớp có `id` nhỏ hơn khi bằng nhau).
+4. **Lọc phòng ứng viên & chọn Best-Fit:**
+   - Đọc tham số hệ thống `tbu.scheduling.enforce_room_capacity` (mặc định `True`, không hard-code).
+   - Nếu bật, chỉ giữ phòng có `room.capacity >= sec.max_capacity`.
+   - Sắp xếp phòng theo **Best-Fit**: `(room.capacity, room.id)` tăng dần (`capacity` nhỏ nhất thỏa `>= max_capacity`, hòa thì `id asc`).
+5. **Cân bằng phân bổ ngày & tránh xung đột:**
+   - Tập thứ hợp lệ theo `weekday_scope`: `mon_fri` = `['1'..'5']`, `mon_sat` = `['1'..'6']`, `all` = `['1'..'7']`.
+   - Khi xếp từng buổi `k` trong `sessions_per_week`:
+     - **Ưu tiên ngày ít buổi đã xếp hơn** (đếm tổng số buổi đã có + đã đề xuất trên từng thứ trong tuần để phân bổ đều).
+     - Kiểm tra giao thoa khoảng phút nửa mở `[start_minute, end_minute)` và khoảng ngày `[semester.start_date, semester.end_date]` với:
+       - Lịch hiện hữu của các lớp khác (`state != 'cancelled'`, `active == True`) — ngoại trừ lịch của chính các lớp `'draft'` đang được đánh dấu thay thế khi `replace_draft_schedules=True`.
+       - Các dòng `proposed` đã sinh trước đó trong cùng phiên `preview`.
+     - **Ràng buộc bắt buộc:** không trùng phòng (`room_id`), không trùng giảng viên (`effective_lecturer_id`), không xếp 2 buổi cùng ngày giao giờ cho cùng 1 lớp học phần (`section_id`).
+   - Nếu không tìm được khe `(day_of_week, slot_block, room)` hợp lệ, sinh dòng `status='unscheduled'` kèm `reason` cụ thể; vẫn tiếp tục xét các lớp còn lại.
+   - Chuyển `state = 'preview'`. Cho phép quay lại `config` để điều chỉnh tham số.
+6. **Áp dụng (`action_apply()`):**
+   - Kiểm tra quyền tường minh: bắt buộc người gọi thuộc `tbu_base.group_tbu_academic_office` (nếu không -> `AccessError`).
+   - Kiểm tra `state == 'preview'` và chỉ thực thi với các dòng `status == 'proposed'`.
+   - **Xử lý `replace_draft_schedules=True`:** chỉ xóa (`unlink()`) lịch cũ của các lớp có `section_id.state == 'draft'`; **tuyệt đối cấm xóa** lịch của các lớp có `state in ('open', 'locked', 'closed', 'cancelled')`.
+   - **Tạo lịch chính thức qua ORM chuẩn (`self.env['tbu.class.schedule'].create(...)`)** — đi đầy đủ qua `lock_resources()` (khóa PostgreSQL chống trùng lịch đa kết nối) và `_check_schedule_conflicts()`. **0 `.sudo()`**.
+   - Chuyển `state = 'done'` và cập nhật `summary_note`.
+
+### A.4. Bổ sung Ma trận Quyền `security/ir.access.csv` (6 cột Odoo 20.0)
+
+Bổ sung **04 dòng** vào `custom_addons/tbu_scheduling/security/ir.access.csv` (theo mẫu owner-only restriction chuẩn Odoo 20.0 tại `server/odoo/addons/base/security/ir.access.csv`):
+
+| Model | `Phòng Đào tạo` | `Admin kỹ thuật` | `Lãnh đạo Khoa` | `Kế toán` | `Giảng viên` (Portal) | `Sinh viên` (Portal) | `base.group_user` / `portal` thuần |
+|---|---|---|---|---|---|---|---|
+| `tbu.auto.schedule.wizard` | `crud` (Chỉ bản ghi do chính mình tạo) | **Cấm (`0` quyền)** | **Cấm (`0` quyền)** | **Cấm (`0` quyền)** | **Cấm (`0` quyền)** | **Cấm (`0` quyền)** | **Cấm (`0` quyền)** |
+| `tbu.auto.schedule.wizard.line` | `crud` (Chỉ bản ghi do chính mình tạo) | **Cấm (`0` quyền)** | **Cấm (`0` quyền)** | **Cấm (`0` quyền)** | **Cấm (`0` quyền)** | **Cấm (`0` quyền)** | **Cấm (`0` quyền)** |
+
+```csv
+access_tbu_auto_schedule_wizard_academic_office,tbu.auto.schedule.wizard academic_office,tbu.auto.schedule.wizard,tbu_base.group_tbu_academic_office,crud,
+access_tbu_auto_schedule_wizard_owner_restriction,tbu.auto.schedule.wizard owner only,tbu.auto.schedule.wizard,,crud,"[('create_uid', '=', user.id)]"
+access_tbu_auto_schedule_wizard_line_academic_office,tbu.auto.schedule.wizard.line academic_office,tbu.auto.schedule.wizard.line,tbu_base.group_tbu_academic_office,crud,
+access_tbu_auto_schedule_wizard_line_owner_restriction,tbu.auto.schedule.wizard.line owner only,tbu.auto.schedule.wizard.line,,crud,"[('create_uid', '=', user.id)]"
+```
+
+### A.5. Public API Lưới Thời khóa biểu (`tbu.class.schedule.get_timetable_grid_data`)
+
+- **Chữ ký (`@api.model`):**
+  ```python
+  get_timetable_grid_data(
+      self,
+      semester_id=False,
+      view_mode='week',
+      room_id=False,
+      lecturer_id=False,
+      faculty_id=False,
+      week_date=False,
+  )
+  ```
+- **Nguyên tắc Bảo mật (0 `.sudo()`):**
+  - Bắt buộc gọi `self.check_access('read')` ngay đầu hàm và chỉ cho phép 3 nhóm nội bộ học thuật (`group_tbu_academic_office`, `group_tbu_sys_admin`, `group_tbu_faculty_leader`).
+  - Truy vấn lịch học hoàn toàn bằng `self.search(...)` dưới quyền người gọi để tôn trọng trọn vẹn `ir.access` theo vai trò:
+    - `group_tbu_academic_office` & `group_tbu_sys_admin`: thấy toàn trường (kèm đầy đủ metadata `rooms`, `lecturers`, `faculties`, `slots` trong phạm vi quyền đọc).
+    - `group_tbu_faculty_leader`: chỉ thấy các buổi lịch thuộc Khoa mình (`faculty_id in user.tbu_faculty_ids`) và học kỳ `open`/`closed`. Do không có quyền đọc trực tiếp `tbu.room`/`tbu.time.slot`/`tbu.lecturer` toàn trường (hoặc trường `Many2one` bị khóa `groups=OFFICE_ADMIN_GROUPS`), API **tự suy luận danh sách filter & nhãn trục** từ các **Safe Labels** (`room_code`, `room_name`, `lecturer_name`, `slot_label`, `start_minute`, `end_minute`, `course_code`, `course_name`, `semester_code`) trên tập bản ghi `tbu.class.schedule` đã đọc được mà không ném `AccessError`.
+    - `group_tbu_accountant`, `base.group_user` thuần, `base.group_portal` thuần và các tài khoản Portal (`group_tbu_student`, `group_tbu_lecturer`): bị từ chối với `AccessError`.
+- **Cấu trúc dictionary trả về (14 khóa bắt buộc):**
+  - `semesters`: danh sách học kỳ khả dụng cho dropdown chọn học kỳ.
+  - `selected_semester_id`: `int | False` — học kỳ đang chọn.
+  - `selected_semester`: `dict | False` — thông tin tóm tắt học kỳ (`id`, `code`, `name`, `start_date`, `end_date`, `state`).
+  - `rooms`: danh sách phòng học phục vụ bộ lọc / trục nhóm `view_mode='room'`.
+  - `lecturers`: danh sách giảng viên phục vụ bộ lọc / trục nhóm `view_mode='lecturer'`.
+  - `faculties`: danh sách khoa phục vụ bộ lọc.
+  - `slots`: danh sách khung tiết học (sắp theo `period_number` / `start_minute`).
+  - `weekdays`: danh sách thứ trong tuần (`'1'`..`'7'` kèm nhãn hiển thị).
+  - `view_mode`: `'week' | 'room' | 'lecturer'`.
+  - `week_start`: ngày Thứ 2 của tuần đang xem (`YYYY-MM-DD`).
+  - `week_end`: ngày Chủ nhật của tuần đang xem (`YYYY-MM-DD`).
+  - `can_auto_schedule`: `bool` (`self.env.user.has_group('tbu_base.group_tbu_academic_office')`).
+  - `entries`: danh sách các buổi học phẳng đã lọc theo `semester_id`, tuần `[week_start, week_end]`, `room_id`, `lecturer_id`, `faculty_id` (đủ thông tin mở form `tbu.class.schedule`).
+  - `groups`: danh sách nhóm hàng/cột đã gom sẵn theo `view_mode` (`room` hoặc `lecturer`; rỗng hoặc gom theo cấu trúc chuẩn khi `view_mode='week'`).
+
+### A.6. OWL 3 Client Action & Menus (Dự kiến cho A3)
+
+1. **Client Action (`tbu_scheduling.timetable_grid`):**
+   - Thư mục nguồn: `custom_addons/tbu_scheduling/static/src/timetable/`
+     - `timetable_grid.js` (OWL 3 component đăng ký qua `registry.category("actions").add("tbu_scheduling.timetable_grid", ...)`)
+     - `timetable_grid.xml` (template OWL 3)
+     - `timetable_grid.scss` (bố cục lưới TKB responsive)
+   - Tính năng giao diện:
+     - Chuyển đổi 3 chế độ hiển thị: **Theo tuần** (`week`), **Theo phòng học** (`room`), **Theo giảng viên** (`lecturer`).
+     - Điều hướng tuần trước / tuần sau / về tuần hiện tại (hoặc tuần bắt đầu học kỳ).
+     - Bộ lọc theo Học kỳ, Khoa, Phòng học, Giảng viên.
+     - Click trực tiếp vào ô lịch học để mở form `tbu.class.schedule`.
+     - Hiển thị nút mở Wizard **Xếp TKB tự động** (`tbu.auto.schedule.wizard`) chỉ khi `can_auto_schedule === true`.
+2. **Menu mới trong `views/tbu_scheduling_menus.xml` (dưới `menu_tbu_scheduling_root`):**
+   - `menu_tbu_timetable_grid`: `name="Lưới thời khóa biểu"`, `parent="menu_tbu_scheduling_root"`, `action="action_tbu_timetable_grid"`, `sequence="25"`.
+   - `menu_tbu_auto_schedule_wizard`: `name="Xếp TKB tự động"`, `parent="menu_tbu_scheduling_root"`, `action="action_tbu_auto_schedule_wizard"`, `sequence="30"`, `groups="tbu_base.group_tbu_academic_office"`.
+
+### A.7. Tiêu chí Kiểm thử Bổ sung (`TC-SCH-11` & `TC-SCH-12`)
+
+| Mã Test Case | Tên kịch bản | Mục tiêu & Điều kiện kiểm chứng |
+|---|---|---|
+| `TC-SCH-11` | Wizard Xếp TKB Tự động (`Preview -> Apply`) | (a) Kiểm chứng ràng buộc `sessions_per_week` & `slots_per_session` trong `1..6`, ghép đúng các `tbu.time.slot` cùng `session` và `period_number` liên tiếp; (b) Kiểm chứng thứ tự Most-Constrained-First và chọn phòng **Best-Fit** (`capacity` nhỏ nhất >= `max_capacity`, rồi `id asc`), tôn trọng tham số `tbu.scheduling.enforce_room_capacity`; (c) Kiểm chứng phân bổ cân bằng ngày trong tuần, không trùng phòng/giảng viên/cùng lớp giao giờ, và sinh dòng `unscheduled` kèm `reason` khi không còn khe hợp lệ; (d) Kiểm chứng `replace_draft_schedules=True` chỉ xóa lịch lớp `'draft'` và cấm xóa lịch lớp `'open'`/`'locked'`/`'closed'`/`'cancelled'`; (e) Kiểm chứng `action_apply()` tạo bản ghi `tbu.class.schedule` qua ORM chuẩn (không `.sudo()`), chặn vai trò không phải `group_tbu_academic_office`, và cách ly bản ghi wizard theo `create_uid` (owner-only restriction). |
+| `TC-SCH-12` | API Lưới TKB `get_timetable_grid_data` (3 chế độ & 8 profile) | (a) Kiểm chứng đủ 14 khóa trả về cho cả 3 chế độ `view_mode` (`'week'`, `'room'`, `'lecturer'`), lọc đúng theo `semester_id`, `week_date`, `room_id`, `lecturer_id`, `faculty_id`; (b) Kiểm chứng `can_auto_schedule` chỉ `True` với `group_tbu_academic_office`; (c) Kiểm chứng phân quyền đầy đủ **8 profile**: `academic_office` & `sys_admin` thấy toàn trường; `faculty_leader` chỉ thấy Khoa mình & tự suy filter từ Safe Labels mà không lỗi `AccessError` dù không có quyền đọc `tbu.room`/`tbu.time.slot`; `accountant`, `base.group_user` thuần, `base.group_portal` thuần và Portal (`lecturer`, `student`) bị `AccessError`. |

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_tbu_timetable_grid" model="ir.actions.client">
+        <field name="name">Lưới Thời khóa biểu</field>
+        <field name="tag">tbu_scheduling.timetable_grid</field>
+    </record>
+</odoo>

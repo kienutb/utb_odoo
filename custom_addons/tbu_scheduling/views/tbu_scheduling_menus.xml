@@ -6,4 +6,9 @@
               action="action_tbu_class_section" sequence="10"/>
     <menuitem id="menu_tbu_class_schedule" name="Lịch học / Thời khóa biểu" parent="menu_tbu_scheduling_root"
               action="action_tbu_class_schedule" sequence="20"/>
+    <menuitem id="menu_tbu_timetable_grid" name="Lưới Thời khóa biểu" parent="menu_tbu_scheduling_root"
+              action="action_tbu_timetable_grid" sequence="25"/>
+    <menuitem id="menu_tbu_auto_schedule_wizard" name="Xếp TKB tự động" parent="menu_tbu_scheduling_root"
+              action="action_tbu_auto_schedule_wizard" sequence="30"
+              groups="tbu_base.group_tbu_academic_office"/>
 </odoo>

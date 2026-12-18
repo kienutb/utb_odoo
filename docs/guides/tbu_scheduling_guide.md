@@ -129,3 +129,42 @@ Hệ thống tự động ngăn chặn xung đột lịch đối với mọi bu�
 ### 4.4. **Kế toán** (`group_tbu_accountant`)
 
 - Nhóm **`Kế toán`** bị **ẩn menu `Lớp học phần & TKB` và chặn truy cập hoàn toàn (Default-Deny, 0 quyền)** trên cả `Lớp học phần` và `Lịch học / Thời khóa biểu`.
+
+---
+
+## 5. Lưới Thời khóa biểu (3 chế độ: Theo tuần / Theo phòng học / Theo giảng viên)
+
+- **Đường dẫn menu:** **`TBU-UIS -> Lớp học phần & TKB -> Lưới Thời khóa biểu`** (action `tbu_scheduling.timetable_grid`).
+- **Chuyển 3 chế độ xem** trên thanh điều khiển phía trên:
+  - **`Theo tuần`**: hiển thị một ma trận chung theo `Tiết / Giờ` × `Thứ` cho các buổi học khớp bộ lọc.
+  - **`Theo phòng học`**: tách ma trận theo từng phòng học, kèm tổng số buổi học của mỗi phòng.
+  - **`Theo giảng viên`**: tách ma trận theo từng giảng viên hiệu lực, kèm tổng số buổi học của mỗi giảng viên.
+- **Bộ lọc & điều hướng:**
+  - Bộ lọc: **`Học kỳ`**, **`Khoa`** (hiển thị khi người dùng có danh sách khoa), **`Phòng học`**, **`Giảng viên`**. Chọn **`Tải lại`** khi cần làm mới dữ liệu.
+  - Điều hướng tuần: **`‹ Tuần trước`**, **`Cả học kỳ`** (hiển thị toàn bộ khoảng ngày của học kỳ), **`Tuần sau ›`**.
+  - Chú thích màu trạng thái lớp học phần ngay trên thanh lọc: **`Nháp`**, **`Mở đăng ký`**, **`Đã chốt`**, **`Kết thúc`**.
+- **Mở chi tiết buổi học:** Bấm trực tiếp vào bất kỳ thẻ lớp học phần nào trên lưới (thẻ hiển thị mã/tên học phần, mã lớp, phòng, giảng viên, khung tiết và sĩ số `đã đăng ký / tối đa`) để mở form chi tiết bản ghi **`tbu.class.schedule`** tương ứng.
+- **Quyền truy cập:**
+  - **`Phòng Đào tạo`**: xem toàn trường và thấy nút **`Xếp TKB tự động`** trên thanh công cụ (hoặc **`Chạy xếp TKB tự động`** khi lưới chưa có dữ liệu).
+  - **`Admin kỹ thuật`**: chỉ xem toàn trường, không thấy nút **`Xếp TKB tự động`**.
+  - **`Lãnh đạo Khoa`**: chỉ xem các buổi học trong phạm vi **`Khoa`** được gán (không thấy nút **`Xếp TKB tự động`**).
+  - **Các vai trò khác (`Kế toán`, `Giảng viên` Portal, `Sinh viên` Portal)**: không truy cập được menu này.
+
+---
+
+## 6. Wizard Xếp TKB tự động (Xem trước → Áp dụng)
+
+- **Đường dẫn menu:** **`TBU-UIS -> Lớp học phần & TKB -> Xếp TKB tự động`** (chỉ hiển thị và cấp quyền cho **`Phòng Đào tạo`**). Cũng có thể mở nhanh từ nút **`Xếp TKB tự động`** trên màn hình **Lưới Thời khóa biểu** (tự truyền học kỳ đang chọn).
+- **Các tham số cấu hình chính** (bước **`Cấu hình`**):
+  - **`Học kỳ`** (`semester_id`, bắt buộc): chỉ chọn học kỳ ở trạng thái `Nháp` hoặc `Mở đăng ký`.
+  - **`Khoa`** (`faculty_id`, tùy chọn): giới hạn xếp lịch trong một khoa cụ thể.
+  - **`Lớp học phần chỉ định`** (`section_ids`, tùy chọn): để trống để xếp tất cả lớp `Nháp` / `Mở đăng ký` trong phạm vi.
+  - **`Phòng học ứng viên`** (`room_ids`, tùy chọn): để trống để sử dụng toàn bộ phòng học đang hoạt động.
+  - **`Số buổi mỗi tuần`** (`sessions_per_week`, mặc định `1`): số buổi cần xếp mỗi tuần cho từng lớp.
+  - **`Số tiết liên tiếp mỗi buổi`** (`slots_per_session`, mặc định `3`): độ dài mỗi buổi học theo khung tiết liên tiếp.
+  - **`Phạm vi ngày trong tuần`** (`weekday_scope`, mặc định `Thứ 2 – Thứ 7`): chọn `Thứ 2 – Thứ 7`, `Thứ 2 – Thứ 6`, hoặc `Cả tuần (Thứ 2 – CN)`.
+  - **`Chỉ xếp lớp chưa đủ buổi lịch`** (`only_unscheduled`, mặc định bật): bỏ qua các lớp đã đủ số buổi yêu cầu.
+  - **`Thay thế lịch của lớp Nháp`** (`replace_draft_schedules`, mặc định tắt): nếu bật, hệ thống sẽ xóa thay thế lịch cũ của các lớp đang ở trạng thái `Nháp` trong phạm vi khi áp dụng.
+- **Quy trình 2 bước (Xem trước → Áp dụng):**
+  1. **Xem trước phương án (`action_preview`):** Nhấn **`Xem trước phương án`** để chạy thử (**dry-run**, chưa ghi thay đổi vào bảng `tbu.class.schedule`). Kiểm tra danh sách kết quả gồm các dòng trạng thái **`Đề xuất`** (`proposed`, màu xanh) và **`Không xếp được`** (`unscheduled`, màu đỏ) kèm cột **`Lý do`** chi tiết. Nếu cần điều chỉnh tham số, nhấn **`Quay lại cấu hình`**.
+  2. **Áp dụng xếp lịch (`action_apply`):** Nhấn **`Áp dụng xếp lịch`** để tạo các bản ghi **`tbu.class.schedule`** từ các dòng **`Đề xuất`** qua cơ chế khóa đồng thời chuẩn (và xóa thay thế lịch cũ của lớp `Nháp` nếu tùy chọn tương ứng đang bật). Sau khi hoàn tất, hệ thống hiển thị thông báo kết quả và **tự động chuyển sang Lưới Thời khóa biểu** của học kỳ đã xếp.

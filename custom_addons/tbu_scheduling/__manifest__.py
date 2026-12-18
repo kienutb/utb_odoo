@@ -10,8 +10,15 @@
         'security/ir.access.csv',
         'views/tbu_class_section_views.xml',
         'views/tbu_class_schedule_views.xml',
+        'views/tbu_auto_schedule_wizard_views.xml',
+        'views/tbu_timetable_grid_actions.xml',
         'views/tbu_scheduling_menus.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'tbu_scheduling/static/src/timetable/**/*',
+        ],
+    },
     'application': False,
     'installable': True,
 }

@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="tbu_scheduling.TimetableGrid">
+        <div class="o_action tbu_timetable_grid_action d-flex flex-column h-100">
+            <ControlPanel>
+                <t t-set-slot="control-panel-buttons">
+                    <button
+                        t-if="this.state.data.can_auto_schedule"
+                        type="button"
+                        class="btn btn-primary text-nowrap"
+                        t-on-click="this.onClickAutoSchedule"
+                    >
+                        <i class="oi oi-fw me-1" data-icon="wand_stars"/>Xếp TKB tự động
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-secondary text-nowrap"
+                        t-on-click="this.onRefresh"
+                        t-att-disabled="this.state.loading"
+                    >
+                        <i class="oi oi-fw me-1" data-icon="refresh"/>Tải lại
+                    </button>
+                </t>
+
+                <t t-set-slot="control-panel-actions">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Chế độ xem thời khóa biểu">
+                            <button
+                                type="button"
+                                class="btn"
+                                t-att-class="this.state.viewMode === 'week' ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-on-click="() => this.setViewMode('week')"
+                            >
+                                Theo tuần
+                            </button>
+                            <button
+                                type="button"
+                                class="btn"
+                                t-att-class="this.state.viewMode === 'room' ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-on-click="() => this.setViewMode('room')"
+                            >
+                                Theo phòng học
+                            </button>
+                            <button
+                                type="button"
+                                class="btn"
+                                t-att-class="this.state.viewMode === 'lecturer' ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-on-click="() => this.setViewMode('lecturer')"
+                            >
+                                Theo giảng viên
+                            </button>
+                        </div>
+
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Điều hướng tuần">
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                t-on-click="this.onPrevWeek"
+                                title="Xem tuần trước"
+                            >
+                                ‹ Tuần trước
+                            </button>
+                            <button
+                                type="button"
+                                class="btn"
+                                t-att-class="!this.state.weekDate ? 'btn-secondary' : 'btn-outline-secondary'"
+                                t-on-click="this.onWholeSemester"
+                                title="Hiển thị toàn bộ học kỳ"
+                            >
+                                Cả học kỳ
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                t-on-click="this.onNextWeek"
+                                title="Xem tuần sau"
+                            >
+                                Tuần sau ›
+                            </button>
+                        </div>
+                    </div>
+                </t>
+            </ControlPanel>
+
+            <div class="o_content tbu_tt_content flex-grow-1 overflow-auto p-3">
+                <!-- Filter toolbar -->
+                <div class="tbu_tt_toolbar card border-0 shadow-sm mb-3">
+                    <div class="card-body py-2 px-3">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-12 col-sm-6 col-lg-3">
+                                <label class="form-label small text-muted mb-1" for="tbu_tt_semester">
+                                    Học kỳ
+                                </label>
+                                <select
+                                    id="tbu_tt_semester"
+                                    class="form-select form-select-sm"
+                                    t-on-change="(ev) => this.onChangeSemester(ev.target.value)"
+                                >
+                                    <option
+                                        t-if="!this.semesters.length"
+                                        value=""
+                                    >
+                                        -- Chưa có học kỳ --
+                                    </option>
+                                    <option
+                                        t-foreach="this.semesters"
+                                        t-as="sem"
+                                        t-key="sem.id"
+                                        t-att-value="sem.id"
+                                        t-att-selected="sem.id === this.state.semesterId"
+                                    >
+                                        <t t-out="sem.name || sem.code"/>
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-lg-3" t-if="this.faculties.length">
+                                <label class="form-label small text-muted mb-1" for="tbu_tt_faculty">
+                                    Khoa
+                                </label>
+                                <select
+                                    id="tbu_tt_faculty"
+                                    class="form-select form-select-sm"
+                                    t-on-change="(ev) => this.onChangeFaculty(ev.target.value)"
+                                >
+                                    <option value="" t-att-selected="!this.state.facultyId">
+                                        Tất cả khoa
+                                    </option>
+                                    <option
+                                        t-foreach="this.faculties"
+                                        t-as="fac"
+                                        t-key="fac.id"
+                                        t-att-value="fac.id"
+                                        t-att-selected="fac.id === this.state.facultyId"
+                                    >
+                                        <t t-out="fac.name || fac.code"/>
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-lg-3">
+                                <label class="form-label small text-muted mb-1" for="tbu_tt_room">
+                                    Phòng học
+                                </label>
+                                <select
+                                    id="tbu_tt_room"
+                                    class="form-select form-select-sm"
+                                    t-on-change="(ev) => this.onChangeRoom(ev.target.value)"
+                                >
+                                    <option value="" t-att-selected="!this.state.roomKey">
+                                        Tất cả phòng
+                                    </option>
+                                    <option
+                                        t-foreach="this.rooms"
+                                        t-as="room"
+                                        t-key="room.key"
+                                        t-att-value="room.key"
+                                        t-att-selected="room.key === this.state.roomKey"
+                                    >
+                                        <t t-out="room.label"/>
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-lg-3">
+                                <label class="form-label small text-muted mb-1" for="tbu_tt_lecturer">
+                                    Giảng viên
+                                </label>
+                                <select
+                                    id="tbu_tt_lecturer"
+                                    class="form-select form-select-sm"
+                                    t-on-change="(ev) => this.onChangeLecturer(ev.target.value)"
+                                >
+                                    <option value="" t-att-selected="!this.state.lecturerKey">
+                                        Tất cả giảng viên
+                                    </option>
+                                    <option
+                                        t-foreach="this.lecturers"
+                                        t-as="lec"
+                                        t-key="lec.key"
+                                        t-att-value="lec.key"
+                                        t-att-selected="lec.key === this.state.lecturerKey"
+                                    >
+                                        <t t-out="lec.label"/>
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 pt-2 border-top small">
+                            <div class="text-muted">
+                                <i class="oi oi-fw me-1" data-icon="calendar_today"/>
+                                <strong class="text-dark" t-out="this.weekRangeLabel"/>
+                                <span class="ms-2">
+                                    (<t t-out="this.totalEntryCount"/> buổi học)
+                                </span>
+                            </div>
+                            <div class="tbu_tt_legend d-flex flex-wrap align-items-center gap-2">
+                                <span class="badge tbu_tt_badge tbu_tt_badge_draft">Nháp</span>
+                                <span class="badge tbu_tt_badge tbu_tt_badge_open">Mở đăng ký</span>
+                                <span class="badge tbu_tt_badge tbu_tt_badge_locked">Đã chốt</span>
+                                <span class="badge tbu_tt_badge tbu_tt_badge_closed">Kết thúc</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error alert -->
+                <div t-if="this.state.errorMessage" class="alert alert-danger" role="alert">
+                    <i class="oi oi-fw me-2" data-icon="warning"/>
+                    <t t-out="this.state.errorMessage"/>
+                </div>
+
+                <!-- Loading indicator -->
+                <div t-elif="this.state.loading" class="tbu_tt_empty card border-0 shadow-sm text-center py-5">
+                    <div class="card-body">
+                        <i class="oi oi-spin oi-2x text-primary mb-2" data-icon="autorenew"/>
+                        <p class="text-muted mb-0">Đang tải lưới thời khóa biểu...</p>
+                    </div>
+                </div>
+
+                <!-- Empty state -->
+                <div
+                    t-elif="!this.totalEntryCount"
+                    class="tbu_tt_empty card border-0 shadow-sm text-center py-5"
+                >
+                    <div class="card-body">
+                        <i class="oi oi-3x text-muted mb-3" data-icon="calendar_clock"/>
+                        <h5 class="mb-2">Chưa có lịch học khớp bộ lọc</h5>
+                        <p class="text-muted mb-3">
+                            Hãy thử chọn học kỳ khác, chuyển về <strong>Cả học kỳ</strong>, hoặc xóa bộ lọc phòng học / giảng viên.
+                        </p>
+                        <button
+                            t-if="this.state.data.can_auto_schedule"
+                            type="button"
+                            class="btn btn-primary btn-sm"
+                            t-on-click="this.onClickAutoSchedule"
+                        >
+                            <i class="oi oi-fw me-1" data-icon="wand_stars"/>Chạy xếp TKB tự động
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Week view: single matrix (Days x Slots) -->
+                <div
+                    t-elif="this.state.viewMode === 'week'"
+                    class="tbu_tt_matrix_card card border-0 shadow-sm"
+                >
+                    <div class="table-responsive">
+                        <table class="table table-bordered tbu_tt_table mb-0">
+                            <thead class="tbu_tt_thead">
+                                <tr>
+                                    <th class="tbu_tt_slot_col text-center">Tiết / Giờ</th>
+                                    <th
+                                        t-foreach="this.weekdays"
+                                        t-as="day"
+                                        t-key="day.value"
+                                        class="tbu_tt_day_col text-center"
+                                    >
+                                        <t t-out="day.label"/>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="this.weekMatrixRows" t-as="row" t-key="row.key">
+                                    <tr t-att-class="{ 'tbu_tt_session_divider': row.isNewSession }">
+                                        <th class="tbu_tt_slot_cell">
+                                            <div class="tbu_tt_slot_label" t-out="row.slot.label"/>
+                                            <div t-if="row.sessionLabel" class="tbu_tt_slot_session text-muted" t-out="row.sessionLabel"/>
+                                        </th>
+                                        <td
+                                            t-foreach="row.cells"
+                                            t-as="cell"
+                                            t-key="cell.dayValue"
+                                            class="tbu_tt_cell"
+                                            t-att-rowspan="cell.rowspan &gt; 1 ? cell.rowspan : false"
+                                        >
+                                            <t t-foreach="cell.entries" t-as="entry" t-key="entry.id">
+                                                <t t-call="tbu_scheduling.TimetableCard"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Room / Lecturer view: grouped matrices -->
+                <div t-else="" class="tbu_tt_groups d-flex flex-column gap-3">
+                    <div
+                        t-foreach="this.displayGroups"
+                        t-as="group"
+                        t-key="group.key"
+                        class="tbu_tt_matrix_card card border-0 shadow-sm"
+                    >
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-2 px-3">
+                            <div class="fw-semibold">
+                                <i
+                                    class="oi oi-fw me-2 text-primary"
+                                    t-att-data-icon="this.state.viewMode === 'room' ? 'business' : 'person'"
+                                />
+                                <t t-out="group.label"/>
+                            </div>
+                            <span class="badge bg-light text-dark border">
+                                <t t-out="group.count"/> buổi học
+                            </span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered tbu_tt_table mb-0">
+                                <thead class="tbu_tt_thead">
+                                    <tr>
+                                        <th class="tbu_tt_slot_col text-center">Tiết / Giờ</th>
+                                        <th
+                                            t-foreach="this.weekdays"
+                                            t-as="day"
+                                            t-key="day.value"
+                                            class="tbu_tt_day_col text-center"
+                                        >
+                                            <t t-out="day.label"/>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="group.rows" t-as="row" t-key="row.key">
+                                        <tr t-att-class="{ 'tbu_tt_session_divider': row.isNewSession }">
+                                            <th class="tbu_tt_slot_cell">
+                                                <div class="tbu_tt_slot_label" t-out="row.slot.label"/>
+                                                <div t-if="row.sessionLabel" class="tbu_tt_slot_session text-muted" t-out="row.sessionLabel"/>
+                                            </th>
+                                            <td
+                                                t-foreach="row.cells"
+                                                t-as="cell"
+                                                t-key="cell.dayValue"
+                                                class="tbu_tt_cell"
+                                                t-att-rowspan="cell.rowspan &gt; 1 ? cell.rowspan : false"
+                                            >
+                                                <t t-foreach="cell.entries" t-as="entry" t-key="entry.id">
+                                                    <t t-call="tbu_scheduling.TimetableCard"/>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="tbu_scheduling.TimetableCard">
+        <div
+            role="button"
+            tabindex="0"
+            t-att-class="this.getCardClasses(entry)"
+            t-att-title="this.formatEntryTitle(entry)"
+            t-on-click="() => this.onClickEntry(entry)"
+        >
+            <div class="tbu_tt_card_header d-flex justify-content-between align-items-start gap-1">
+                <span class="tbu_tt_course_code fw-bold" t-out="entry.course_code"/>
+                <span t-att-class="this.getBadgeClasses(entry)" t-out="this.getStateLabel(entry.section_state)"/>
+            </div>
+            <div class="tbu_tt_course_name" t-out="entry.course_name"/>
+            <div class="tbu_tt_meta">
+                <div>
+                    <i class="oi oi-fw me-1" data-icon="tag"/>
+                    <t t-out="entry.section_code"/>
+                </div>
+                <div t-if="entry.room_code">
+                    <i class="oi oi-fw me-1" data-icon="location_on"/>
+                    <t t-out="entry.room_code"/>
+                </div>
+                <div t-if="entry.lecturer_name">
+                    <i class="oi oi-fw me-1" data-icon="person"/>
+                    <t t-out="entry.lecturer_name"/>
+                </div>
+                <div t-if="entry.slot_label" class="tbu_tt_slot_meta">
+                    <i class="oi oi-fw me-1" data-icon="schedule"/>
+                    <t t-out="entry.slot_label"/>
+                </div>
+                <div class="tbu_tt_capacity">
+                    <i class="oi oi-fw me-1" data-icon="group"/>
+                    <t t-out="entry.enrolled_count"/> / <t t-out="entry.max_capacity"/>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
