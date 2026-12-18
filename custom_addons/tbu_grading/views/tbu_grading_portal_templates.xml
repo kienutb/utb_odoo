@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_breadcrumbs_tbu_grading" inherit_id="portal.portal_breadcrumbs" name="Điều hướng Điểm &amp; Bảng điểm TBU-UIS">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'tbu_student_grades'" class="breadcrumb-item">
+                <a href="/my/tbu/student">Cổng Sinh viên</a>
+            </li>
+            <li t-if="page_name == 'tbu_student_grades'" class="breadcrumb-item active" aria-current="page">Kết quả học tập</li>
+            <li t-if="page_name == 'tbu_lecturer_grades'" class="breadcrumb-item">
+                <a href="/my/tbu/lecturer">Cổng Giảng viên</a>
+            </li>
+            <li t-if="page_name == 'tbu_lecturer_grades'" class="breadcrumb-item active" aria-current="page">Nhập điểm lớp học phần</li>
+            <li t-if="page_name == 'tbu_lecturer_grade_sheet'" class="breadcrumb-item">
+                <a href="/my/tbu/lecturer">Cổng Giảng viên</a>
+            </li>
+            <li t-if="page_name == 'tbu_lecturer_grade_sheet'" class="breadcrumb-item">
+                <a href="/my/tbu/lecturer/grades">Nhập điểm lớp học phần</a>
+            </li>
+            <li t-if="page_name == 'tbu_lecturer_grade_sheet'" class="breadcrumb-item active" aria-current="page">Phiếu điểm</li>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_shell_grading" inherit_id="tbu_portal.portal_tbu_shell" name="Menu Điểm TBU-UIS">
+        <xpath expr="//li[@id='tbu_portal_student_sidebar_links']" position="inside">
+            <a t-attf-class="nav-link #{'active' if tbu_portal_active_nav == 'grades' else ''}"
+               t-att-aria-current="'page' if tbu_portal_active_nav == 'grades' else None"
+               href="/my/tbu/student/grades">Kết quả học tập</a>
+        </xpath>
+        <xpath expr="//li[@id='tbu_portal_lecturer_sidebar_links']" position="inside">
+            <a t-attf-class="nav-link #{'active' if tbu_portal_active_nav == 'grades' else ''}"
+               t-att-aria-current="'page' if tbu_portal_active_nav == 'grades' else None"
+               href="/my/tbu/lecturer/grades">Nhập điểm lớp học phần</a>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_student_dashboard_grading" inherit_id="tbu_portal.portal_tbu_student_dashboard" name="Thẻ tổng quan Kết quả học tập Sinh viên">
+        <xpath expr="//div[@id='tbu_portal_student_cards']" position="inside">
+            <div class="col-12 col-md-6">
+                <a id="tbu_portal_student_card_grades" href="/my/tbu/student/grades"
+                   class="card shadow-sm border-0 h-100 text-decoration-none">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="h5 mb-0">Kết quả học tập &amp; GPA/CPA</span>
+                            <span class="badge text-bg-primary">
+                                CPA <t t-out="'%.2f' % (latest_cpa or 0.0)"/>
+                            </span>
+                        </div>
+                        <p class="text-body-secondary mb-2">
+                            Đã công bố <strong t-out="official_grade_count or 0"/> học phần chính thức.
+                        </p>
+                        <span t-attf-class="badge #{'text-bg-success' if latest_warning_level == 'none' else ('text-bg-warning' if latest_warning_level == 'warning_1' else 'text-bg-danger')}"
+                              t-out="latest_warning_label"/>
+                    </div>
+                </a>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_lecturer_dashboard_grading" inherit_id="tbu_portal.portal_tbu_lecturer_dashboard" name="Thẻ tổng quan Nhập điểm Giảng viên">
+        <xpath expr="//div[@id='tbu_portal_lecturer_cards']" position="inside">
+            <div class="col-12 col-md-6">
+                <a id="tbu_portal_lecturer_card_grades" href="/my/tbu/lecturer/grades"
+                   class="card shadow-sm border-0 h-100 text-decoration-none">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="h5 mb-0">Nhập điểm lớp học phần</span>
+                            <span class="badge text-bg-primary">
+                                <t t-out="lecturer_grade_sheet_count or 0"/> phiếu
+                            </span>
+                        </div>
+                        <p class="text-body-secondary mb-0">
+                            Hiện có <strong t-out="lecturer_draft_sheet_count or 0"/> phiếu điểm đang ở trạng thái Nháp.
+                        </p>
+                    </div>
+                </a>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_student_grades" name="Bảng điểm &amp; Kết quả học tập Sinh viên">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="h3 mb-0">Kết quả học tập chính thức</h1>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/my/tbu/student/transcript/pdf" class="btn btn-outline-danger btn-sm">Tải bảng điểm PDF</a>
+                    <a href="/my/tbu/student/transcript/xlsx" class="btn btn-outline-success btn-sm">Tải bảng điểm Excel</a>
+                </div>
+            </div>
+
+            <section t-if="latest_summary" class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-6 col-md-3">
+                            <div class="small text-body-secondary">CPA tích lũy</div>
+                            <div class="h4 mb-0" t-out="'%.2f' % (latest_summary['cpa'] or 0.0)"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="small text-body-secondary">Tín chỉ tích lũy</div>
+                            <div class="h4 mb-0" t-out="'%g' % (latest_summary['cumulative_earned_credits'] or 0.0)"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="small text-body-secondary">Xếp loại tích lũy</div>
+                            <div class="fw-semibold" t-out="latest_summary['academic_rank'] or '-'"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="small text-body-secondary">Cảnh báo học vụ</div>
+                            <span t-attf-class="badge #{'text-bg-success' if latest_summary['warning_level'] == 'none' else ('text-bg-warning' if latest_summary['warning_level'] == 'warning_1' else 'text-bg-danger')}"
+                                  t-out="latest_summary['warning_level_label']"/>
+                        </div>
+                    </div>
+                    <div t-if="latest_summary['warning_reasons']" class="alert alert-warning mt-3 mb-0 small" role="alert">
+                        <strong>Lý do cảnh báo:</strong>
+                        <span t-out="latest_summary['warning_reasons']"/>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h5 mb-0">Điểm học phần chính thức (<t t-out="len(grade_records)"/>)</h2>
+                        <form action="/my/tbu/student/grades" method="get" class="d-flex align-items-center gap-2">
+                            <select name="semester_code" class="form-select form-select-sm" aria-label="Lọc theo học kỳ">
+                                <option value="">Tất cả học kỳ</option>
+                                <t t-foreach="semester_options" t-as="opt">
+                                    <option t-att-value="opt['code']"
+                                            t-att-selected="'selected' if opt['code'] == selected_semester_code else None">
+                                        <t t-out="opt['code']"/> - <t t-out="opt['name']"/>
+                                    </option>
+                                </t>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Lọc</button>
+                        </form>
+                    </div>
+
+                    <t t-if="not grade_records">
+                        <p class="text-body-secondary mb-0">Chưa có kết quả học tập chính thức nào được công bố.</p>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Học kỳ</th>
+                                    <th>Mã HP</th>
+                                    <th>Tên học phần</th>
+                                    <th>TC</th>
+                                    <th>Lần</th>
+                                    <th>Điểm 10</th>
+                                    <th>Chữ</th>
+                                    <th>Điểm 4</th>
+                                    <th>Kết quả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="grade_records" t-as="rec">
+                                    <td t-out="rec['semester_code']"/>
+                                    <td class="fw-semibold" t-out="rec['course_code']"/>
+                                    <td>
+                                        <span t-out="rec['course_name']"/>
+                                        <span t-if="rec['exclude_from_gpa']" class="badge text-bg-light border ms-1">Ngoài GPA</span>
+                                    </td>
+                                    <td t-out="'%g' % (rec['credits_snapshot'] or 0.0)"/>
+                                    <td t-out="rec['attempt_number']"/>
+                                    <td t-out="'-' if (rec['score_10'] is False or rec['score_10'] is None) else ('%.1f' % rec['score_10'])"/>
+                                    <td class="fw-semibold" t-out="rec['letter_grade'] or '-'"/>
+                                    <td t-out="'-' if (rec['score_4'] is False or rec['score_4'] is None) else ('%.1f' % rec['score_4'])"/>
+                                    <td>
+                                        <span t-if="rec['is_exempt']" class="badge text-bg-info">Miễn / Đạt</span>
+                                        <span t-elif="rec['is_passed']" class="badge text-bg-success">Đạt</span>
+                                        <span t-else="" class="badge text-bg-danger">Không đạt</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Tổng kết học kỳ &amp; Cảnh báo học vụ (<t t-out="len(term_summaries)"/>)</h2>
+                    <t t-if="not term_summaries">
+                        <p class="text-body-secondary mb-0">Chưa có dữ liệu tổng kết học kỳ.</p>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Học kỳ</th>
+                                    <th>Năm thứ</th>
+                                    <th>TC đạt</th>
+                                    <th>TC ngoài GPA</th>
+                                    <th>TC tính GPA</th>
+                                    <th>TC không đạt</th>
+                                    <th>GPA kỳ</th>
+                                    <th>Xếp loại kỳ</th>
+                                    <th>TC tích lũy</th>
+                                    <th>CPA</th>
+                                    <th>Xếp loại TL</th>
+                                    <th>Cảnh báo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="term_summaries" t-as="s">
+                                    <td class="fw-semibold" t-out="s['semester_code']"/>
+                                    <td t-out="s['year_of_study']"/>
+                                    <td t-out="'%g' % (s['earned_credits'] or 0.0)"/>
+                                    <td t-out="'%g' % (s['non_gpa_earned_credits'] or 0.0)"/>
+                                    <td t-out="'%g' % (s['gpa_credits'] or 0.0)"/>
+                                    <td t-out="'%g' % (s['failed_credits'] or 0.0)"/>
+                                    <td class="fw-semibold" t-out="'%.2f' % (s['semester_gpa'] or 0.0)"/>
+                                    <td t-out="s['semester_rank'] or '-'"/>
+                                    <td t-out="'%g' % (s['cumulative_earned_credits'] or 0.0)"/>
+                                    <td class="fw-semibold" t-out="'%.2f' % (s['cpa'] or 0.0)"/>
+                                    <td t-out="s['academic_rank'] or '-'"/>
+                                    <td>
+                                        <span t-attf-class="badge #{'text-bg-success' if s['warning_level'] == 'none' else ('text-bg-warning' if s['warning_level'] == 'warning_1' else 'text-bg-danger')}"
+                                              t-out="s['warning_level_label']"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="portal_tbu_lecturer_grades" name="Danh sách Phiếu điểm Giảng viên">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <h1 class="h3 mb-3">Nhập điểm lớp học phần</h1>
+
+            <section class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Danh sách phiếu điểm được phân công (<t t-out="len(sheets)"/>)</h2>
+                    <t t-if="not sheets">
+                        <p class="text-body-secondary mb-0">Hiện chưa có phiếu điểm nào thuộc các lớp học phần bạn phụ trách.</p>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã phiếu</th>
+                                    <th>Học kỳ</th>
+                                    <th>Lớp học phần</th>
+                                    <th>Học phần</th>
+                                    <th>Loại / Phiên bản</th>
+                                    <th>Sĩ số / Đạt</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="sheets" t-as="sheet">
+                                    <td class="fw-semibold" t-out="sheet.code"/>
+                                    <td t-out="sheet.semester_code"/>
+                                    <td>
+                                        <div class="fw-semibold" t-out="sheet.section_code"/>
+                                        <div class="small text-body-secondary" t-out="sheet.section_name"/>
+                                    </td>
+                                    <td>
+                                        <span t-out="sheet.course_code"/> - <span t-out="sheet.course_name"/>
+                                    </td>
+                                    <td>
+                                        <span class="badge text-bg-light border"
+                                              t-out="sheet_type_labels.get(sheet.sheet_type, sheet.sheet_type)"/>
+                                        <span class="small text-body-secondary ms-1">v<t t-out="sheet.revision"/></span>
+                                    </td>
+                                    <td>
+                                        <span t-out="sheet.line_count"/> / <span t-out="sheet.passed_count"/>
+                                    </td>
+                                    <td>
+                                        <span t-attf-class="badge #{'text-bg-info' if sheet.state == 'draft' else ('text-bg-warning' if sheet.state == 'submitted' else ('text-bg-primary' if sheet.state == 'approved' else 'text-bg-success'))}"
+                                              t-out="sheet_state_labels.get(sheet.state, sheet.state)"/>
+                                    </td>
+                                    <td>
+                                        <a t-attf-href="/my/tbu/lecturer/grades/#{sheet.id}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <t t-if="sheet.state == 'draft'">Nhập điểm</t>
+                                            <t t-else="">Xem phiếu</t>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="portal_tbu_lecturer_grade_sheet" name="Chi tiết Nhập điểm Lớp học phần">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h1 class="h3 mb-1">
+                        Phiếu điểm <t t-out="sheet.code"/>
+                    </h1>
+                    <div class="text-body-secondary small">
+                        Học kỳ: <strong t-out="sheet.semester_code"/>
+                        <span class="mx-2">|</span>
+                        Lớp: <strong t-out="sheet.section_code"/> (<t t-out="sheet.section_name"/>)
+                        <span class="mx-2">|</span>
+                        Học phần: <strong t-out="sheet.course_code"/> - <t t-out="sheet.course_name"/>
+                        <span class="mx-2">|</span>
+                        Trạng thái:
+                        <span t-attf-class="badge #{'text-bg-info' if sheet.state == 'draft' else ('text-bg-warning' if sheet.state == 'submitted' else ('text-bg-primary' if sheet.state == 'approved' else 'text-bg-success'))}"
+                              t-out="sheet_state_labels.get(sheet.state, sheet.state)"/>
+                    </div>
+                </div>
+                <a href="/my/tbu/lecturer/grades" class="btn btn-outline-secondary btn-sm">Quay lại danh sách</a>
+            </div>
+
+            <div t-if="notice" class="alert alert-success" role="status" t-out="notice"/>
+            <div t-if="error_message" class="alert alert-danger" role="alert" t-out="error_message"/>
+            <div t-if="sheet.return_reason" class="alert alert-warning" role="alert">
+                <strong>Lý do trả về Nháp: </strong>
+                <span t-out="sheet.return_reason"/>
+            </div>
+
+            <section class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h5 mb-0">Bảng điểm sinh viên (<t t-out="len(lines)"/>)</h2>
+                        <div class="small text-body-secondary">
+                            Loại: <strong t-out="sheet_type_labels.get(sheet.sheet_type, sheet.sheet_type)"/>
+                            (v<t t-out="sheet.revision"/>)
+                        </div>
+                    </div>
+
+                    <t t-if="not lines">
+                        <p class="text-body-secondary mb-0">Phiếu điểm chưa được nạp danh sách sinh viên.</p>
+                    </t>
+                    <t t-elif="can_edit">
+                        <form t-attf-action="/my/tbu/lecturer/grades/#{sheet.id}/save" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-3">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Mã SV</th>
+                                            <th>Họ và tên</th>
+                                            <th>TC</th>
+                                            <t t-foreach="components" t-as="comp">
+                                                <th>
+                                                    <t t-out="comp.code"/>
+                                                    <div class="small fw-normal text-body-secondary">
+                                                        <t t-out="'%g' % comp.weight"/>%
+                                                    </div>
+                                                </th>
+                                            </t>
+                                            <th class="text-center">Vắng CK</th>
+                                            <th class="text-center">Cấm thi</th>
+                                            <th>Điểm 10</th>
+                                            <th>Chữ</th>
+                                            <th>Điểm 4</th>
+                                            <th>Kết quả</th>
+                                            <th>Ghi chú</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="lines" t-as="line">
+                                            <td t-out="line_index + 1"/>
+                                            <td class="fw-semibold" t-out="line.student_code"/>
+                                            <td>
+                                                <t t-out="line.student_name"/>
+                                                <span t-if="line.is_exempt" class="badge text-bg-info ms-1">Miễn</span>
+                                            </td>
+                                            <td t-out="'%g' % (line.credits_snapshot or 0.0)"/>
+                                            <t t-foreach="components" t-as="comp">
+                                                <t t-set="cs" t-value="score_map.get((line.id, comp.id))"/>
+                                                <td>
+                                                    <input type="number"
+                                                           step="0.01"
+                                                           min="0"
+                                                           max="10"
+                                                           class="form-control form-control-sm"
+                                                           style="min-width: 76px;"
+                                                           t-attf-name="score_#{line.id}_#{comp.id}"
+                                                           t-att-value="'' if (not cs or cs.score is False or cs.score is None) else ('%g' % cs.score)"
+                                                           t-att-readonly="'readonly' if line.is_exempt else None"/>
+                                                </td>
+                                            </t>
+                                            <td class="text-center">
+                                                <input type="hidden" t-attf-name="line_present_#{line.id}" value="1"/>
+                                                <input type="checkbox"
+                                                       class="form-check-input"
+                                                       t-attf-name="is_absent_#{line.id}"
+                                                       value="1"
+                                                       t-att-checked="'checked' if line.is_absent else None"
+                                                       t-att-disabled="'disabled' if line.is_exempt else None"/>
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="checkbox"
+                                                       class="form-check-input"
+                                                       t-attf-name="is_banned_#{line.id}"
+                                                       value="1"
+                                                       t-att-checked="'checked' if line.is_banned else None"
+                                                       t-att-disabled="'disabled' if line.is_exempt else None"/>
+                                            </td>
+                                            <td class="fw-semibold"
+                                                t-out="'-' if (line.score_10 is False or line.score_10 is None) else ('%.1f' % line.score_10)"/>
+                                            <td class="fw-semibold" t-out="line.letter_grade or '-'"/>
+                                            <td t-out="'-' if (line.score_4 is False or line.score_4 is None) else ('%.1f' % line.score_4)"/>
+                                            <td>
+                                                <span t-if="line.is_exempt" class="badge text-bg-info">Miễn / Đạt</span>
+                                                <span t-elif="line.is_passed" class="badge text-bg-success">Đạt</span>
+                                                <span t-else="" class="badge text-bg-danger">Không đạt</span>
+                                                <div t-if="line.is_failed_by_final" class="small text-danger">Điểm liệt CK</div>
+                                            </td>
+                                            <td>
+                                                <input type="text"
+                                                       class="form-control form-control-sm"
+                                                       style="min-width: 120px;"
+                                                       t-attf-name="note_#{line.id}"
+                                                       t-att-value="line.note or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-primary">Lưu điểm nháp</button>
+                            </div>
+                        </form>
+                        <form t-attf-action="/my/tbu/lecturer/grades/#{sheet.id}/submit" method="post" class="mt-2">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button type="submit" class="btn btn-success">Nộp phiếu điểm</button>
+                        </form>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Mã SV</th>
+                                    <th>Họ và tên</th>
+                                    <th>TC</th>
+                                    <t t-foreach="components" t-as="comp">
+                                        <th>
+                                            <t t-out="comp.code"/>
+                                            <div class="small fw-normal text-body-secondary">
+                                                <t t-out="'%g' % comp.weight"/>%
+                                            </div>
+                                        </th>
+                                    </t>
+                                    <th>Vắng CK</th>
+                                    <th>Cấm thi</th>
+                                    <th>Điểm 10</th>
+                                    <th>Chữ</th>
+                                    <th>Điểm 4</th>
+                                    <th>Kết quả</th>
+                                    <th>Ghi chú</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="lines" t-as="line">
+                                    <td t-out="line_index + 1"/>
+                                    <td class="fw-semibold" t-out="line.student_code"/>
+                                    <td>
+                                        <t t-out="line.student_name"/>
+                                        <span t-if="line.is_exempt" class="badge text-bg-info ms-1">Miễn</span>
+                                    </td>
+                                    <td t-out="'%g' % (line.credits_snapshot or 0.0)"/>
+                                    <t t-foreach="components" t-as="comp">
+                                        <t t-set="cs" t-value="score_map.get((line.id, comp.id))"/>
+                                        <td t-out="'-' if (not cs or cs.score is False or cs.score is None) else ('%g' % cs.score)"/>
+                                    </t>
+                                    <td><t t-if="line.is_absent">Có</t><t t-else="">-</t></td>
+                                    <td><t t-if="line.is_banned">Có</t><t t-else="">-</t></td>
+                                    <td class="fw-semibold"
+                                        t-out="'-' if (line.score_10 is False or line.score_10 is None) else ('%.1f' % line.score_10)"/>
+                                    <td class="fw-semibold" t-out="line.letter_grade or '-'"/>
+                                    <td t-out="'-' if (line.score_4 is False or line.score_4 is None) else ('%.1f' % line.score_4)"/>
+                                    <td>
+                                        <span t-if="line.is_exempt" class="badge text-bg-info">Miễn / Đạt</span>
+                                        <span t-elif="line.is_passed" class="badge text-bg-success">Đạt</span>
+                                        <span t-else="" class="badge text-bg-danger">Không đạt</span>
+                                        <div t-if="line.is_failed_by_final" class="small text-danger">Điểm liệt CK</div>
+                                    </td>
+                                    <td class="small" t-out="line.note or ''"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

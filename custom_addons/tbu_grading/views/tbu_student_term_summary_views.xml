@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_student_term_summary_list" model="ir.ui.view">
+        <field name="name">tbu.student.term.summary.list</field>
+        <field name="model">tbu.student.term.summary</field>
+        <field name="arch" type="xml">
+            <list string="Tổng kết học kỳ &amp; Cảnh báo học vụ">
+                <field name="student_code"/>
+                <field name="student_name"/>
+                <field name="faculty_name" optional="show"/>
+                <field name="cohort_name" optional="show"/>
+                <field name="semester_code"/>
+                <field name="year_of_study" optional="hide"/>
+                <field name="earned_credits"/>
+                <field name="failed_credits"/>
+                <field name="semester_gpa"/>
+                <field name="semester_rank"/>
+                <field name="cumulative_earned_credits"/>
+                <field name="cpa"/>
+                <field name="academic_rank"/>
+                <field name="warning_level" widget="badge"
+                       decoration-success="warning_level == 'none'"
+                       decoration-warning="warning_level == 'warning_1'"
+                       decoration-danger="warning_level in ('warning_2', 'expulsion_review')"/>
+                <field name="consecutive_warning_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_student_term_summary_form" model="ir.ui.view">
+        <field name="name">tbu.student.term.summary.form</field>
+        <field name="model">tbu.student.term.summary</field>
+        <field name="arch" type="xml">
+            <form string="Tổng kết học kỳ sinh viên">
+                <header>
+                    <button name="action_recompute" type="object" string="Tính lại tổng kết"
+                            class="btn-primary"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Cảnh báo mức 1" bg_color="text-bg-warning"
+                            invisible="warning_level != 'warning_1'"/>
+                    <widget name="web_ribbon" title="Cảnh báo mức 2" bg_color="text-bg-danger"
+                            invisible="warning_level != 'warning_2'"/>
+                    <widget name="web_ribbon" title="Xem xét buộc thôi học" bg_color="text-bg-danger"
+                            invisible="warning_level != 'expulsion_review'"/>
+                    <group>
+                        <group string="Sinh viên &amp; Học kỳ">
+                            <field name="student_id" readonly="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_student"/>
+                            <field name="student_code"/>
+                            <field name="student_name"/>
+                            <field name="faculty_name"/>
+                            <field name="cohort_name"/>
+                            <field name="major_name"/>
+                            <field name="faculty_id" invisible="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="semester_id" readonly="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="semester_code"/>
+                            <field name="semester_name"/>
+                            <field name="semester_type"/>
+                            <field name="year_of_study"/>
+                            <field name="policy_id" readonly="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="policy_code"/>
+                            <field name="policy_name"/>
+                        </group>
+                        <group string="Cảnh báo học vụ &amp; Nhật ký">
+                            <field name="warning_level" widget="badge"/>
+                            <field name="consecutive_warning_count"/>
+                            <field name="warning_reasons"/>
+                            <field name="computed_at"/>
+                            <field name="computed_by_id" readonly="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Kết quả trong học kỳ">
+                            <field name="attempted_credits"/>
+                            <field name="earned_credits"/>
+                            <field name="non_gpa_earned_credits"/>
+                            <field name="gpa_credits"/>
+                            <field name="failed_credits"/>
+                            <field name="semester_gpa"/>
+                            <field name="semester_rank"/>
+                        </group>
+                        <group string="Kết quả tích lũy đến hết kỳ">
+                            <field name="cumulative_earned_credits"/>
+                            <field name="cumulative_non_gpa_earned_credits"/>
+                            <field name="cumulative_gpa_credits"/>
+                            <field name="cpa"/>
+                            <field name="academic_rank"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_student_term_summary_search" model="ir.ui.view">
+        <field name="name">tbu.student.term.summary.search</field>
+        <field name="model">tbu.student.term.summary</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_code"/>
+                <field name="student_name"/>
+                <field name="semester_code"/>
+                <field name="faculty_name"/>
+                <field name="cohort_name"/>
+                <field name="policy_code"/>
+                <filter name="warning_none" string="Bình thường" domain="[('warning_level', '=', 'none')]"/>
+                <filter name="has_warning" string="Có cảnh báo học vụ" domain="[('warning_level', '!=', 'none')]"/>
+                <filter name="warning_1" string="Cảnh báo mức 1" domain="[('warning_level', '=', 'warning_1')]"/>
+                <filter name="warning_2" string="Cảnh báo mức 2" domain="[('warning_level', '=', 'warning_2')]"/>
+                <filter name="expulsion_review" string="Xem xét buộc thôi học" domain="[('warning_level', '=', 'expulsion_review')]"/>
+                <group>
+                    <filter name="group_semester_id" string="Học kỳ" context="{'group_by': 'semester_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                    <filter name="group_faculty_id" string="Khoa quản lý" context="{'group_by': 'faculty_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                    <filter name="group_cohort_name" string="Khóa" context="{'group_by': 'cohort_name'}"/>
+                    <filter name="group_warning_level" string="Mức cảnh báo" context="{'group_by': 'warning_level'}"/>
+                    <filter name="group_academic_rank" string="Xếp loại tích lũy" context="{'group_by': 'academic_rank'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_student_term_summary" model="ir.actions.act_window">
+        <field name="name">Tổng kết học kỳ &amp; Cảnh báo</field>
+        <field name="res_model">tbu.student.term.summary</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_student_term_summary_search"/>
+    </record>
+</odoo>

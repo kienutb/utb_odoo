@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_grading_policy_list" model="ir.ui.view">
+        <field name="name">tbu.grading.policy.list</field>
+        <field name="model">tbu.grading.policy</field>
+        <field name="arch" type="xml">
+            <list string="Quy chế chấm điểm">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="effective_from_date"/>
+                <field name="effective_to_date"/>
+                <field name="score_rounding_decimals"/>
+                <field name="gpa_rounding_decimals"/>
+                <field name="rounding_mode" optional="show"/>
+                <field name="retake_rule" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'active'"
+                       decoration-muted="state == 'archived'"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_grading_policy_form" model="ir.ui.view">
+        <field name="name">tbu.grading.policy.form</field>
+        <field name="model">tbu.grading.policy</field>
+        <field name="arch" type="xml">
+            <form string="Phiên bản Quy chế Chấm điểm">
+                <header>
+                    <button name="action_activate" type="object" string="Kích hoạt quy chế"
+                            class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_archive" type="object" string="Lưu trữ quy chế"
+                            invisible="state != 'active'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_create_new_version" type="object" string="Tạo phiên bản mới"
+                            class="btn-secondary"
+                            invisible="state == 'draft'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,archived"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Đang hiệu lực" bg_color="text-bg-success"
+                            invisible="state != 'active'"/>
+                    <widget name="web_ribbon" title="Đã lưu trữ" bg_color="text-bg-secondary"
+                            invisible="state != 'archived'"/>
+                    <group>
+                        <group string="Thông tin chung &amp; Hiệu lực">
+                            <field name="code" readonly="state != 'draft'"/>
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="cohort_ids" widget="many2many_tags"
+                                   readonly="state == 'archived'"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="effective_from_semester_id" readonly="state != 'draft'"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="effective_from_date" readonly="state != 'draft'"/>
+                            <field name="effective_to_date" readonly="state == 'archived'"/>
+                            <field name="active" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Quy tắc Tính điểm &amp; Làm tròn">
+                            <field name="score_rounding_decimals" readonly="state != 'draft'"/>
+                            <field name="gpa_rounding_decimals" readonly="state != 'draft'"/>
+                            <field name="rounding_mode" readonly="state != 'draft'"/>
+                            <field name="min_final_score" readonly="state != 'draft'"/>
+                            <field name="final_fail_behavior" readonly="state != 'draft'"/>
+                            <field name="absent_behavior" readonly="state != 'draft'"/>
+                            <field name="banned_behavior" readonly="state != 'draft'"/>
+                            <field name="retake_rule" readonly="state != 'draft'"/>
+                            <field name="exempt_letter_grade" readonly="state != 'draft'"/>
+                            <field name="allow_section_component_override" readonly="state != 'draft'"/>
+                            <field name="count_excluded_in_earned_credits" readonly="state != 'draft'"/>
+                            <field name="apply_warning_on_non_regular_terms" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="components" string="Thành phần điểm">
+                            <field name="component_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="weight"/>
+                                    <field name="is_final_exam"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="scale_lines" string="Thang quy đổi 10 → Chữ → 4">
+                            <field name="scale_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="min_score_10"/>
+                                    <field name="max_score_10"/>
+                                    <field name="letter_grade"/>
+                                    <field name="score_4"/>
+                                    <field name="is_passed"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="classification_lines" string="Xếp loại học lực"
+                              groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                            <field name="classification_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="min_gpa"/>
+                                    <field name="max_gpa"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="warning_rules" string="Quy tắc cảnh báo học vụ"
+                              groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                            <field name="warning_rule_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="rule_type"/>
+                                    <field name="year_of_study"/>
+                                    <field name="operator"/>
+                                    <field name="threshold_value"/>
+                                    <field name="warning_level" widget="badge"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="excluded_courses" string="Học phần không tính GPA"
+                              groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                            <field name="excluded_course_ids" readonly="state != 'draft'">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="credits"/>
+                                    <field name="exclude_from_gpa"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="notes_audit" string="Ghi chú &amp; Nhật ký">
+                            <group>
+                                <field name="note" readonly="state == 'archived'"/>
+                            </group>
+                            <group string="Nhật ký hiệu lực"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                                <group>
+                                    <field name="activated_by_id" readonly="1"/>
+                                    <field name="activated_at" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="archived_by_id" readonly="1"/>
+                                    <field name="archived_at" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_grading_policy_search" model="ir.ui.view">
+        <field name="name">tbu.grading.policy.search</field>
+        <field name="model">tbu.grading.policy</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="active_policy" string="Đang hiệu lực" domain="[('state', '=', 'active')]"/>
+                <filter name="draft_policy" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="archived_policy" string="Đã lưu trữ" domain="[('state', '=', 'archived')]"/>
+                <separator/>
+                <filter name="inactive" string="Ngừng hoạt động" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                    <filter name="group_rounding_mode" string="Làm tròn" context="{'group_by': 'rounding_mode'}"/>
+                    <filter name="group_retake_rule" string="Quy tắc học lại" context="{'group_by': 'retake_rule'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_grading_policy" model="ir.actions.act_window">
+        <field name="name">Quy chế chấm điểm</field>
+        <field name="res_model">tbu.grading.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_grading_policy_search"/>
+    </record>
+</odoo>

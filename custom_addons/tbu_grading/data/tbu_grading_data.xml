@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="policy_qc_2021" model="tbu.grading.policy">
+            <field name="code">QC-2021</field>
+            <field name="name">Quy chế Đào tạo Tín chỉ 2021 (TT 08/2021)</field>
+            <field name="effective_from_date">2021-01-01</field>
+            <field name="score_rounding_decimals">1</field>
+            <field name="gpa_rounding_decimals">2</field>
+            <field name="rounding_mode">half_up</field>
+            <field name="final_fail_behavior">keep_weighted</field>
+            <field name="absent_behavior">zero_final</field>
+            <field name="banned_behavior">force_zero_total</field>
+            <field name="retake_rule">highest</field>
+            <field name="exempt_letter_grade">M</field>
+            <field name="allow_section_component_override" eval="True"/>
+            <field name="count_excluded_in_earned_credits" eval="False"/>
+            <field name="apply_warning_on_non_regular_terms" eval="False"/>
+            <field name="state">draft</field>
+            <field name="active" eval="True"/>
+            <field name="note">Quy chế đào tạo trình độ đại học tham chiếu Thông tư 08/2021/TT-BGDĐT.</field>
+        </record>
+
+        <!-- Thành phần điểm mặc định: 10% CC + 30% GK + 60% CK -->
+        <record id="policy_qc_2021_comp_cc" model="tbu.grading.component">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">10</field>
+            <field name="code">CC</field>
+            <field name="name">Chuyên cần</field>
+            <field name="weight">10.0</field>
+            <field name="is_final_exam" eval="False"/>
+        </record>
+        <record id="policy_qc_2021_comp_gk" model="tbu.grading.component">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">20</field>
+            <field name="code">GK</field>
+            <field name="name">Giữa kỳ</field>
+            <field name="weight">30.0</field>
+            <field name="is_final_exam" eval="False"/>
+        </record>
+        <record id="policy_qc_2021_comp_ck" model="tbu.grading.component">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">30</field>
+            <field name="code">CK</field>
+            <field name="name">Thi cuối kỳ</field>
+            <field name="weight">60.0</field>
+            <field name="is_final_exam" eval="True"/>
+        </record>
+
+        <!-- Thang quy đổi 8 bậc Hệ 10 -> Điểm chữ -> Hệ 4 -->
+        <record id="policy_qc_2021_scale_a" model="tbu.grading.scale.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">10</field>
+            <field name="min_score_10">8.5</field>
+            <field name="max_score_10">10.0</field>
+            <field name="letter_grade">A</field>
+            <field name="score_4">4.0</field>
+            <field name="is_passed" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_scale_b_plus" model="tbu.grading.scale.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">20</field>
+            <field name="min_score_10">8.0</field>
+            <field name="max_score_10">8.4</field>
+            <field name="letter_grade">B+</field>
+            <field name="score_4">3.5</field>
+            <field name="is_passed" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_scale_b" model="tbu.grading.scale.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">30</field>
+            <field name="min_score_10">7.0</field>
+            <field name="max_score_10">7.9</field>
+            <field name="letter_grade">B</field>
+            <field name="score_4">3.0</field>
+            <field name="is_passed" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_scale_c_plus" model="tbu.grading.scale.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">40</field>
+            <field name="min_score_10">6.5</field>
+            <field name="max_score_10">6.9</field>
+            <field name="letter_grade">C+</field>
+            <field name="score_4">2.5</field>
+            <field name="is_passed" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_scale_c" model="tbu.grading.scale.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">50</field>
+            <field name="min_score_10">5.5</field>
+            <field name="max_score_10">6.4</field>
+            <field name="letter_grade">C</field>
+            <field name="score_4">2.0</field>
+            <field name="is_passed" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_scale_d_plus" model="tbu.grading.scale.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">60</field>
+            <field name="min_score_10">5.0</field>
+            <field name="max_score_10">5.4</field>
+            <field name="letter_grade">D+</field>
+            <field name="score_4">1.5</field>
+            <field name="is_passed" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_scale_d" model="tbu.grading.scale.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">70</field>
+            <field name="min_score_10">4.0</field>
+            <field name="max_score_10">4.9</field>
+            <field name="letter_grade">D</field>
+            <field name="score_4">1.0</field>
+            <field name="is_passed" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_scale_f" model="tbu.grading.scale.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">80</field>
+            <field name="min_score_10">0.0</field>
+            <field name="max_score_10">3.9</field>
+            <field name="letter_grade">F</field>
+            <field name="score_4">0.0</field>
+            <field name="is_passed" eval="False"/>
+        </record>
+
+        <!-- Ngưỡng xếp loại học lực 6 bậc -->
+        <record id="policy_qc_2021_class_xuat_sac" model="tbu.grading.classification.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">10</field>
+            <field name="code">XS</field>
+            <field name="name">Xuất sắc</field>
+            <field name="min_gpa">3.60</field>
+            <field name="max_gpa">4.00</field>
+        </record>
+        <record id="policy_qc_2021_class_gioi" model="tbu.grading.classification.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">20</field>
+            <field name="code">G</field>
+            <field name="name">Giỏi</field>
+            <field name="min_gpa">3.20</field>
+            <field name="max_gpa">3.59</field>
+        </record>
+        <record id="policy_qc_2021_class_kha" model="tbu.grading.classification.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">30</field>
+            <field name="code">K</field>
+            <field name="name">Khá</field>
+            <field name="min_gpa">2.50</field>
+            <field name="max_gpa">3.19</field>
+        </record>
+        <record id="policy_qc_2021_class_tb" model="tbu.grading.classification.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">40</field>
+            <field name="code">TB</field>
+            <field name="name">Trung bình</field>
+            <field name="min_gpa">2.00</field>
+            <field name="max_gpa">2.49</field>
+        </record>
+        <record id="policy_qc_2021_class_yeu" model="tbu.grading.classification.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">50</field>
+            <field name="code">Y</field>
+            <field name="name">Yếu</field>
+            <field name="min_gpa">1.00</field>
+            <field name="max_gpa">1.99</field>
+        </record>
+        <record id="policy_qc_2021_class_kem" model="tbu.grading.classification.line">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">60</field>
+            <field name="code">KEM</field>
+            <field name="name">Kém</field>
+            <field name="min_gpa">0.00</field>
+            <field name="max_gpa">0.99</field>
+        </record>
+
+        <!-- Quy tắc cảnh báo học vụ -->
+        <record id="policy_qc_2021_warn_failed_credits" model="tbu.grading.warning.rule">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">10</field>
+            <field name="name">Tổng tín chỉ không đạt trong kỳ vượt quá 10 tín chỉ</field>
+            <field name="rule_type">failed_credits_term</field>
+            <field name="year_of_study">0</field>
+            <field name="operator">gt</field>
+            <field name="threshold_value">10.0</field>
+            <field name="warning_level">warning_1</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_warn_gpa_first_term" model="tbu.grading.warning.rule">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">20</field>
+            <field name="name">Điểm trung bình học kỳ đầu năm thứ nhất dưới 0.80</field>
+            <field name="rule_type">semester_gpa_first_term</field>
+            <field name="year_of_study">1</field>
+            <field name="operator">lt</field>
+            <field name="threshold_value">0.80</field>
+            <field name="warning_level">warning_1</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_warn_gpa_term" model="tbu.grading.warning.rule">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">30</field>
+            <field name="name">Điểm trung bình học kỳ dưới 1.00</field>
+            <field name="rule_type">semester_gpa</field>
+            <field name="year_of_study">0</field>
+            <field name="operator">lt</field>
+            <field name="threshold_value">1.00</field>
+            <field name="warning_level">warning_1</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_warn_cpa_y1" model="tbu.grading.warning.rule">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">40</field>
+            <field name="name">Điểm trung bình tích lũy năm thứ 1 dưới 1.20</field>
+            <field name="rule_type">cpa_year</field>
+            <field name="year_of_study">1</field>
+            <field name="operator">lt</field>
+            <field name="threshold_value">1.20</field>
+            <field name="warning_level">warning_1</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_warn_cpa_y2" model="tbu.grading.warning.rule">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">50</field>
+            <field name="name">Điểm trung bình tích lũy năm thứ 2 dưới 1.40</field>
+            <field name="rule_type">cpa_year</field>
+            <field name="year_of_study">2</field>
+            <field name="operator">lt</field>
+            <field name="threshold_value">1.40</field>
+            <field name="warning_level">warning_1</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_warn_cpa_y3" model="tbu.grading.warning.rule">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">60</field>
+            <field name="name">Điểm trung bình tích lũy năm thứ 3 dưới 1.60</field>
+            <field name="rule_type">cpa_year</field>
+            <field name="year_of_study">3</field>
+            <field name="operator">lt</field>
+            <field name="threshold_value">1.60</field>
+            <field name="warning_level">warning_1</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_warn_cpa_y4" model="tbu.grading.warning.rule">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">70</field>
+            <field name="name">Điểm trung bình tích lũy năm thứ 4 dưới 1.80</field>
+            <field name="rule_type">cpa_year</field>
+            <field name="year_of_study">4</field>
+            <field name="operator">lt</field>
+            <field name="threshold_value">1.80</field>
+            <field name="warning_level">warning_1</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="policy_qc_2021_warn_consecutive" model="tbu.grading.warning.rule">
+            <field name="policy_id" ref="policy_qc_2021"/>
+            <field name="sequence">80</field>
+            <field name="name">Bị cảnh báo học vụ 2 học kỳ chính liên tiếp</field>
+            <field name="rule_type">consecutive_warnings</field>
+            <field name="year_of_study">0</field>
+            <field name="operator">ge</field>
+            <field name="threshold_value">2.0</field>
+            <field name="warning_level">warning_2</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <function model="tbu.grading.policy" name="action_activate" eval="[[ref('policy_qc_2021')]]"/>
+
+    </data>
+</odoo>

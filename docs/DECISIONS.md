@@ -88,10 +88,48 @@
 
 ## 4. Bảng Đối chiếu Quy chế Đào tạo (Test Oracle cho `P08 — tbu_grading`)
 
-> **Trạng thái:** `[CHỜ PHÒNG ĐÀO TẠO CUNG CẤP & DUYỆT TRƯỚC NHỊP 2 CỦA P08]`
+> **Trạng thái:** `APPROVED (Người dùng phê duyệt thay mặt Phòng Đào tạo ngày 18/12/2026)`
 >
-> Khi chuẩn bị triển khai `P08`, bổ sung tối thiểu 20 ca kiểm thử tính tay (làm tròn điểm, ngưỡng F/D/D+/C/C+/B/B+/A, xử lý vắng thi, học lại/cải thiện, miễn môn, cảnh báo học vụ).
+> **Nguyên tắc phiên bản hóa (ADR-004 & `tbu-academic-rules`):** Toàn bộ trọng số thành phần, ngưỡng điểm liệt, quy tắc làm tròn (`ROUND_HALF_UP`), thang quy đổi Điểm 10 → Điểm Chữ → Hệ 4, quy tắc học lại/cải thiện (`highest` vs `latest`), xếp loại học lực và ngưỡng cảnh báo học vụ dưới đây được lưu dưới dạng **bản ghi cấu hình quy chế theo Khóa/Học kỳ trong DB (`tbu.grading.policy`)** — tuyệt đối **không** hard-code trong Python.
 
-| Ca kiểm thử | Đầu vào mẫu (Quy chế / Điểm TP / Học lại) | Kết quả kỳ vọng (Hệ 10 / Chữ / Hệ 4 / Đạt) | Trạng thái duyệt |
+### 4.1. Các Phiên bản Quy chế Mẫu dùng trong Test Oracle
+1. **`QC-2021` (Quy chế chuẩn tham chiếu TT 08/2021/TT-BGDĐT):**
+   - **Thành phần mặc định:** `CC` (10%) + `GK` (30%) + `CK` (60%), làm tròn điểm tổng kết hệ 10 tới **1 chữ số thập phân** (`ROUND_HALF_UP`), làm tròn GPA/CPA tới **2 chữ số thập phân** (`ROUND_HALF_UP`).
+   - **Thang quy đổi Hệ 10 → Chữ → Hệ 4 → Đạt:**
+     - `8.5 – 10.0`: `A` (`4.0`, Đạt) | `8.0 – 8.4`: `B+` (`3.5`, Đạt) | `7.0 – 7.9`: `B` (`3.0`, Đạt) | `6.5 – 6.9`: `C+` (`2.5`, Đạt)
+     - `5.5 – 6.4`: `C` (`2.0`, Đạt) | `5.0 – 5.4`: `D+` (`1.5`, Đạt) | `4.0 – 4.9`: `D` (`1.0`, Đạt) | `0.0 – 3.9`: `F` (`0.0`, Không đạt)
+   - **Vắng thi / Cấm thi:** Vắng thi cuối kỳ (`absent_behavior='zero_final'`) tính `CK = 0.0` trước khi nhân trọng số; Cấm thi (`is_banned=True`) cưỡng bức `score_10 = 0.0`, `F`, `0.0`, Không đạt.
+   - **Học lại / Cải thiện:** Mặc định `retake_rule = 'highest'` (lấy điểm hệ 4/hệ 10 cao nhất giữa các lần đã công bố).
+   - **Xếp loại học lực (theo GPA/CPA):** `>= 3.60` Xuất sắc | `3.20 – 3.59` Giỏi | `2.50 – 3.19` Khá | `2.00 – 2.49` Trung bình | `1.00 – 1.99` Yếu | `< 1.00` Kém.
+   - **Cảnh báo học vụ:** Mức 1 nếu `failed_credits_in_term > 10.0` hoặc `semester_gpa < 0.80` (kỳ đầu năm 1) / `< 1.00` (kỳ sau) hoặc `cpa < 1.20` (năm 1) / `< 1.40` (năm 2); Mức 2 (`warning_2` / `expulsion_review`) nếu bị cảnh báo **2 học kỳ liên tiếp**.
+2. **`QC-STRICT` (Biến thể có điểm liệt cuối kỳ):** Giống `QC-2021`, bổ sung `min_final_score = 3.0` (nếu `CK < 3.0` thì giữ `score_10` tính theo trọng số hoặc đánh dấu liệt và ép `F`, `0.0`, Không đạt).
+3. **`QC-ALT` (Biến thể chứng minh không hard-code):** Trọng số `20% CC + 30% GK + 50% CK`, thang có mức `A+` (`>= 9.0 → 4.0`), `retake_rule = 'latest'` (lấy điểm lần học cuối cùng).
+
+### 4.2. Bảng 24 Ca Kiểm thử Tính tay (`ORACLE-01` .. `ORACLE-24`)
+
+| Ca kiểm thử | Phiên bản & Đầu vào mẫu | Kết quả kỳ vọng (Hệ 10 / Chữ / Hệ 4 / Đạt / CPA / Cảnh báo) | Trạng thái duyệt |
 |---|---|---|---|
-| `ORACLE-01` | `[Chờ bổ sung trước P08]` | `[Chờ bổ sung trước P08]` | `PENDING` |
+| `ORACLE-01` | `QC-2021`: `CC=8.0, GK=7.5, CK=8.5` (`10/30/60`) | `0.80 + 2.25 + 5.10 = 8.15 → 8.2` / `B+` / `3.5` / `Đạt` | `APPROVED` |
+| `ORACLE-02` | `QC-2021` (Biên dưới `D`): `CC=4.0, GK=3.8, CK=4.0` | `0.40 + 1.14 + 2.40 = 3.94 → 3.9` / `F` / `0.0` / `Không đạt` | `APPROVED` |
+| `ORACLE-03` | `QC-2021` (Biên làm tròn lên `D`): `CC=5.0, GK=3.5, CK=4.0` | `0.50 + 1.05 + 2.40 = 3.95 → 4.0` / `D` / `1.0` / `Đạt` | `APPROVED` |
+| `ORACLE-04` | `QC-2021` (Biên trên `D+`): `CC=6.0, GK=5.5, CK=5.3` | `0.60 + 1.65 + 3.18 = 5.43 → 5.4` / `D+` / `1.5` / `Đạt` | `APPROVED` |
+| `ORACLE-05` | `QC-2021` (Biên làm tròn lên `C`): `CC=5.0, GK=5.5, CK=5.5` | `0.50 + 1.65 + 3.30 = 5.45 → 5.5` / `C` / `2.0` / `Đạt` | `APPROVED` |
+| `ORACLE-06` | `QC-2021` (Biên trên `C+`): `CC=7.0, GK=6.5, CK=7.0` | `0.70 + 1.95 + 4.20 = 6.85 → 6.9` / `C+` / `2.5` / `Đạt` | `APPROVED` |
+| `ORACLE-07` | `QC-2021` (Biên làm tròn lên `B`): `CC=8.0, GK=6.5, CK=7.0` | `0.80 + 1.95 + 4.20 = 6.95 → 7.0` / `B` / `3.0` / `Đạt` | `APPROVED` |
+| `ORACLE-08` | `QC-2021` (Biên làm tròn lên `A`): `CC=8.0, GK=8.5, CK=8.5` | `0.80 + 2.55 + 5.10 = 8.45 → 8.5` / `A` / `4.0` / `Đạt` | `APPROVED` |
+| `ORACLE-09` | `QC-2021` (Vắng thi CK `is_absent=True`): `CC=9.0, GK=9.0, CK=0.0` | `0.90 + 2.70 + 0.00 = 3.6` / `F` / `0.0` / `Không đạt` | `APPROVED` |
+| `ORACLE-10` | `QC-2021` (Cấm thi `is_banned=True`): `CC=8.0, GK=8.0` | Cưỡng bức `0.0` / `F` / `0.0` / `Không đạt` | `APPROVED` |
+| `ORACLE-11` | `QC-STRICT` (`min_final_score=3.0`): `CC=10.0, GK=10.0, CK=2.5` | Trung bình `5.5`, chạm điểm liệt `CK < 3.0` → `F` / `0.0` / `Không đạt` | `APPROVED` |
+| `ORACLE-12` | `QC-2021` (Miễn/Chuyển đổi `is_exempt=True`, `3 TC`) | `score_10=None` / `M` (hoặc `None`) / `score_4=None` / `Đạt`; `earned_credits +3`, `gpa_credits +0` | `APPROVED` |
+| `ORACLE-13` | `QC-2021` (Học lại sau `F`, `3 TC`): Lần 1 `2.0 (F)`, Lần 2 `7.2 (B/3.0)` | Cả `highest` & `latest` lấy `B (3.0)`, `earned_credits = 3`, `gpa_credits = 3` | `APPROVED` |
+| `ORACLE-14` | `QC-2021` (Cải thiện cao hơn, `3 TC`): Lần 1 `4.5 (D/1.0)`, Lần 2 `8.2 (B+/3.5)` | Lấy `B+ (3.5)` vào CPA; chỉ tính **1 lần** `3 TC` tích lũy | `APPROVED` |
+| `ORACLE-15` | Cải thiện **thấp hơn** (`3 TC`): Lần 1 `6.0 (C/2.0)`, Lần 2 `4.2 (D/1.0)` | Với `QC-2021 (highest)` CPA dùng `C (2.0)`; với `QC-ALT (latest)` CPA dùng `D (1.0)` | `APPROVED` |
+| `ORACLE-16` | `QC-ALT` (`20/30/50`, có `A+ >= 9.0`): `CC=9.5, GK=9.0, CK=9.0` | `1.90 + 2.70 + 4.50 = 9.1` / `A+` / `4.0` / `Đạt` | `APPROVED` |
+| `ORACLE-17` | `QC-2021` (GPA học kỳ): M1 `3 TC (4.0)`, M2 `3 TC (3.0)`, M3 `2 TC (2.0)` | `(12 + 9 + 4) / 8 = 3.125 → 3.13` / Xếp loại `Khá` / `earned_credits = 8` | `APPROVED` |
+| `ORACLE-18` | `QC-2021` (Môn GDTC `exclude_from_gpa=True`, `2 TC`, `8.0 B+`) | `is_passed = True`; không cộng `2 TC` vào mẫu số `gpa_credits`/`cumulative_gpa_credits` | `APPROVED` |
+| `ORACLE-19` | `QC-2021` (CPA 2 kỳ có học lại): HK1 M1 `3 TC (F/0.0)`, M2 `3 TC (B/3.0)`; HK2 M1 `3 TC (B+/3.5)`, M3 `4 TC (A/4.0)` | HK1 GPA=`1.50`; HK2 GPA=`26.5/7 = 3.79`; **CPA = `(10.5+9.0+16.0)/10 = 3.55`** (`Giỏi`), `cumulative_earned_credits = 10` | `APPROVED` |
+| `ORACLE-20` | `QC-2021` (Biên xếp loại học lực theo GPA/CPA) | `3.60→Xuất sắc`; `3.59→Giỏi`; `3.20→Giỏi`; `2.50→Khá`; `2.00→Trung bình`; `1.99→Yếu`; `0.99→Kém` | `APPROVED` |
+| `ORACLE-21` | `QC-2021` (Cảnh báo TC rớt trong kỳ): rớt `11 TC` trong 1 kỳ (`> 10 TC`) | Kích hoạt cảnh báo học vụ mức 1 (`warning_1`, lý do vượt ngưỡng TC không đạt) | `APPROVED` |
+| `ORACLE-22` | `QC-2021` (Cảnh báo GPA/CPA): HK1 năm 1 GPA `0.75 (< 0.80)`, hoặc HK2 GPA `0.95 (< 1.00)`, hoặc CPA năm 1 `1.15 (< 1.20)` | Kích hoạt cảnh báo học vụ mức 1 (`warning_1`, lý do GPA/CPA dưới ngưỡng) | `APPROVED` |
+| `ORACLE-23` | `QC-2021` (Cảnh báo liên tiếp): Sinh viên đã bị `warning_1` ở HK1, tiếp tục chạm ngưỡng ở HK2 | Nâng mức cảnh báo lên `warning_2` (hoặc `expulsion_review` theo cấu hình `consecutive_count >= 2`) | `APPROVED` |
+| `ORACLE-24` | Tách quyền Nháp vs Công bố & Đính chính `revision` | Phiếu điểm `draft`/`submitted`/`approved` **không** có trong `tbu.academic.record` và **ẩn** trên Portal SV; `action_publish()` ghi `tbu.academic.record` (`official`, `revision=1`) -> hiện trên Portal SV; đính chính & công bố lại -> `revision=2` (`supersedes_id = rev1`, `rev1.state = 'superseded'`) | `APPROVED` |

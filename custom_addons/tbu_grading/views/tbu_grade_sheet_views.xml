@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_course_form_inherit_grading" model="ir.ui.view">
+        <field name="name">tbu.course.form.inherit.grading</field>
+        <field name="model">tbu.course</field>
+        <field name="inherit_id" ref="tbu_curriculum.view_tbu_course_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_shared']" position="after">
+                <field name="exclude_from_gpa"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_tbu_grade_line_list" model="ir.ui.view">
+        <field name="name">tbu.grade.line.list</field>
+        <field name="model">tbu.grade.line</field>
+        <field name="arch" type="xml">
+            <list string="Dòng điểm sinh viên">
+                <field name="semester_code"/>
+                <field name="course_code"/>
+                <field name="section_code"/>
+                <field name="student_code"/>
+                <field name="student_name"/>
+                <field name="credits_snapshot"/>
+                <field name="component_summary"/>
+                <field name="is_absent"/>
+                <field name="is_banned"/>
+                <field name="is_exempt"/>
+                <field name="exclude_from_gpa" optional="hide"/>
+                <field name="score_10"/>
+                <field name="letter_grade"/>
+                <field name="score_4"/>
+                <field name="is_passed" widget="boolean"/>
+                <field name="is_failed_by_final" optional="show"/>
+                <field name="sheet_state" widget="badge"
+                       decoration-info="sheet_state == 'draft'"
+                       decoration-warning="sheet_state in ('submitted', 'approved')"
+                       decoration-success="sheet_state == 'published'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_grade_line_form" model="ir.ui.view">
+        <field name="name">tbu.grade.line.form</field>
+        <field name="model">tbu.grade.line</field>
+        <field name="arch" type="xml">
+            <form string="Chi tiết điểm sinh viên">
+                <sheet>
+                    <field name="sheet_state" invisible="1"/>
+                    <group>
+                        <group string="Sinh viên &amp; Lớp học phần">
+                            <field name="sheet_id" readonly="1"/>
+                            <field name="student_id"
+                                   readonly="sheet_state != 'draft'"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office"/>
+                            <field name="enrollment_id" readonly="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office"/>
+                            <field name="student_code"/>
+                            <field name="student_name"/>
+                            <field name="section_code"/>
+                            <field name="course_code"/>
+                            <field name="course_name"/>
+                            <field name="semester_code"/>
+                            <field name="credits_snapshot" readonly="1"/>
+                        </group>
+                        <group string="Cờ xử lý &amp; Kết quả tổng hợp">
+                            <field name="is_absent" readonly="sheet_state != 'draft'"/>
+                            <field name="is_banned" readonly="sheet_state != 'draft'"/>
+                            <field name="is_exempt" readonly="sheet_state != 'draft'"/>
+                            <field name="exclude_from_gpa" readonly="sheet_state != 'draft'"/>
+                            <field name="raw_score_10" readonly="1"/>
+                            <field name="score_10" readonly="1"/>
+                            <field name="letter_grade" readonly="1"/>
+                            <field name="score_4" readonly="1"/>
+                            <field name="is_passed" readonly="1"/>
+                            <field name="is_failed_by_final" readonly="1"/>
+                            <field name="academic_record_id" readonly="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office"/>
+                            <field name="publish_revision" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Ghi chú">
+                        <field name="note" nolabel="1" readonly="sheet_state != 'draft'"/>
+                    </group>
+                    <notebook>
+                        <page name="component_scores" string="Điểm thành phần">
+                            <field name="component_score_ids" readonly="sheet_state != 'draft'">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="sequence" readonly="1"/>
+                                    <field name="component_code" readonly="1"/>
+                                    <field name="component_name" readonly="1"/>
+                                    <field name="weight" readonly="1"/>
+                                    <field name="is_final_exam" readonly="1"/>
+                                    <field name="score"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_grade_line_search" model="ir.ui.view">
+        <field name="name">tbu.grade.line.search</field>
+        <field name="model">tbu.grade.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_code"/>
+                <field name="student_name"/>
+                <field name="section_code"/>
+                <field name="course_code"/>
+                <field name="semester_code"/>
+                <filter name="passed" string="Đạt" domain="[('is_passed', '=', True)]"/>
+                <filter name="failed" string="Không đạt" domain="[('is_passed', '=', False)]"/>
+                <filter name="absent" string="Vắng thi CK" domain="[('is_absent', '=', True)]"/>
+                <filter name="banned" string="Cấm thi" domain="[('is_banned', '=', True)]"/>
+                <filter name="exempt" string="Miễn / Chuyển đổi" domain="[('is_exempt', '=', True)]"/>
+                <group>
+                    <filter name="group_semester_code" string="Học kỳ" context="{'group_by': 'semester_code'}"/>
+                    <filter name="group_course_code" string="Học phần" context="{'group_by': 'course_code'}"/>
+                    <filter name="group_section_code" string="Lớp học phần" context="{'group_by': 'section_code'}"/>
+                    <filter name="group_sheet_state" string="Trạng thái phiếu" context="{'group_by': 'sheet_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_tbu_grade_sheet_list" model="ir.ui.view">
+        <field name="name">tbu.grade.sheet.list</field>
+        <field name="model">tbu.grade.sheet</field>
+        <field name="arch" type="xml">
+            <list string="Phiếu điểm lớp học phần">
+                <field name="code"/>
+                <field name="semester_code"/>
+                <field name="course_code"/>
+                <field name="course_name"/>
+                <field name="section_code"/>
+                <field name="faculty_name" optional="show"/>
+                <field name="lecturer_name"/>
+                <field name="sheet_type" widget="badge"/>
+                <field name="revision"/>
+                <field name="line_count"/>
+                <field name="passed_count"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'submitted'"
+                       decoration-primary="state == 'approved'"
+                       decoration-success="state == 'published'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_grade_sheet_form" model="ir.ui.view">
+        <field name="name">tbu.grade.sheet.form</field>
+        <field name="model">tbu.grade.sheet</field>
+        <field name="arch" type="xml">
+            <form string="Phiếu điểm lớp học phần">
+                <header>
+                    <button name="action_load_students" type="object" string="Nạp sinh viên từ đăng ký"
+                            class="btn-secondary"
+                            invisible="state != 'draft'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_submit" type="object" string="Nộp phiếu điểm"
+                            class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="tbu_base.group_tbu_academic_office,tbu_base.group_tbu_lecturer"/>
+                    <button name="action_approve" type="object" string="Duyệt phiếu điểm"
+                            class="btn-primary"
+                            invisible="state != 'submitted'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_publish" type="object" string="Công bố chính thức"
+                            class="btn-success"
+                            invisible="state != 'approved'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_create_adjustment_sheet" type="object" string="Tạo phiếu đính chính"
+                            class="btn-secondary"
+                            invisible="state != 'published'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,published"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Đã công bố" bg_color="text-bg-success"
+                            invisible="state != 'published'"/>
+                    <widget name="web_ribbon" title="Đính chính" bg_color="text-bg-warning"
+                            invisible="sheet_type != 'adjustment'"/>
+                    <div class="alert alert-warning" role="alert" invisible="not return_reason">
+                        <strong>Lý do trả về Nháp: </strong>
+                        <field name="return_reason" readonly="1" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group string="Thông tin phiếu điểm">
+                            <field name="code" readonly="1"/>
+                            <field name="section_id"
+                                   readonly="state != 'draft'"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_lecturer"/>
+                            <field name="policy_id" readonly="state != 'draft'"/>
+                            <field name="sheet_type" readonly="1"/>
+                            <field name="revision" readonly="1"/>
+                            <field name="supersedes_sheet_id" readonly="1"
+                                   invisible="not supersedes_sheet_id"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="line_count" readonly="1"/>
+                            <field name="passed_count" readonly="1"/>
+                        </group>
+                        <group string="Thông tin lớp học phần">
+                            <field name="section_code"/>
+                            <field name="section_name"/>
+                            <field name="course_code"/>
+                            <field name="course_name"/>
+                            <field name="course_credits"/>
+                            <field name="semester_code"/>
+                            <field name="semester_name"/>
+                            <field name="faculty_name"/>
+                            <field name="lecturer_name"/>
+                            <field name="semester_id" invisible="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="course_id" invisible="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="faculty_id" invisible="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="lecturer_id" invisible="1"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_lecturer"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Danh sách điểm sinh viên">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list>
+                                    <field name="student_code"/>
+                                    <field name="student_name"/>
+                                    <field name="credits_snapshot"/>
+                                    <field name="component_summary"/>
+                                    <field name="is_absent"/>
+                                    <field name="is_banned"/>
+                                    <field name="is_exempt"/>
+                                    <field name="exclude_from_gpa" optional="hide"/>
+                                    <field name="raw_score_10" optional="hide"/>
+                                    <field name="score_10"/>
+                                    <field name="letter_grade"/>
+                                    <field name="score_4"/>
+                                    <field name="is_passed" widget="boolean"/>
+                                    <field name="is_failed_by_final" optional="show"/>
+                                    <field name="publish_revision" optional="hide"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="components" string="Cấu trúc thành phần điểm">
+                            <field name="component_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="weight"/>
+                                    <field name="is_final_exam"/>
+                                    <field name="policy_component_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="audit" string="Nhật ký quy trình">
+                            <group>
+                                <group string="Nộp &amp; Trả về Nháp">
+                                    <field name="submitted_by_id" readonly="1"/>
+                                    <field name="submitted_at" readonly="1"/>
+                                    <field name="returned_by_id" readonly="1"
+                                           groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                    <field name="returned_at" readonly="1"
+                                           groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                    <field name="return_reason" readonly="1"/>
+                                </group>
+                                <group string="Duyệt &amp; Công bố"
+                                       groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                                    <field name="approved_by_id" readonly="1"/>
+                                    <field name="approved_at" readonly="1"/>
+                                    <field name="published_by_id" readonly="1"/>
+                                    <field name="published_at" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_grade_sheet_search" model="ir.ui.view">
+        <field name="name">tbu.grade.sheet.search</field>
+        <field name="model">tbu.grade.sheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="section_code"/>
+                <field name="course_code"/>
+                <field name="course_name"/>
+                <field name="semester_code"/>
+                <field name="faculty_name"/>
+                <field name="lecturer_name"/>
+                <filter name="draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="submitted" string="Đã nộp" domain="[('state', '=', 'submitted')]"/>
+                <filter name="approved" string="Đã duyệt" domain="[('state', '=', 'approved')]"/>
+                <filter name="published" string="Đã công bố" domain="[('state', '=', 'published')]"/>
+                <separator/>
+                <filter name="regular" string="Chính thức" domain="[('sheet_type', '=', 'regular')]"/>
+                <filter name="adjustment" string="Đính chính" domain="[('sheet_type', '=', 'adjustment')]"/>
+                <group>
+                    <filter name="group_semester_id" string="Học kỳ" context="{'group_by': 'semester_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                    <filter name="group_faculty_id" string="Khoa phụ trách" context="{'group_by': 'faculty_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                    <filter name="group_course_code" string="Mã học phần" context="{'group_by': 'course_code'}"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                    <filter name="group_sheet_type" string="Loại phiếu" context="{'group_by': 'sheet_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_grade_sheet" model="ir.actions.act_window">
+        <field name="name">Phiếu điểm lớp học phần</field>
+        <field name="res_model">tbu.grade.sheet</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_grade_sheet_search"/>
+    </record>
+</odoo>

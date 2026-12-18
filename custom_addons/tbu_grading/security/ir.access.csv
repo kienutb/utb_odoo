@@ -1,0 +1,42 @@
+id,name,model_id,group_id/id,operation,domain
+access_tbu_grading_policy_academic_office,tbu.grading.policy academic_office,tbu.grading.policy,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grading_policy_sys_admin,tbu.grading.policy sys_admin read,tbu.grading.policy,tbu_base.group_tbu_sys_admin,r,
+access_tbu_grading_policy_faculty_leader,tbu.grading.policy faculty_leader read,tbu.grading.policy,tbu_base.group_tbu_faculty_leader,r,"[('state', 'in', ('active', 'archived'))]"
+access_tbu_grading_policy_lecturer,tbu.grading.policy lecturer read active,tbu.grading.policy,tbu_base.group_tbu_lecturer,r,"[('state', '=', 'active')]"
+access_tbu_grading_component_academic_office,tbu.grading.component academic_office,tbu.grading.component,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grading_component_sys_admin,tbu.grading.component sys_admin read,tbu.grading.component,tbu_base.group_tbu_sys_admin,r,
+access_tbu_grading_component_faculty_leader,tbu.grading.component faculty_leader read,tbu.grading.component,tbu_base.group_tbu_faculty_leader,r,"[('policy_id.state', 'in', ('active', 'archived'))]"
+access_tbu_grading_component_lecturer,tbu.grading.component lecturer read active,tbu.grading.component,tbu_base.group_tbu_lecturer,r,"[('policy_id.state', '=', 'active')]"
+access_tbu_grading_scale_line_academic_office,tbu.grading.scale.line academic_office,tbu.grading.scale.line,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grading_scale_line_sys_admin,tbu.grading.scale.line sys_admin read,tbu.grading.scale.line,tbu_base.group_tbu_sys_admin,r,
+access_tbu_grading_scale_line_faculty_leader,tbu.grading.scale.line faculty_leader read,tbu.grading.scale.line,tbu_base.group_tbu_faculty_leader,r,"[('policy_id.state', 'in', ('active', 'archived'))]"
+access_tbu_grading_scale_line_lecturer,tbu.grading.scale.line lecturer read active,tbu.grading.scale.line,tbu_base.group_tbu_lecturer,r,"[('policy_id.state', '=', 'active')]"
+access_tbu_grading_classification_line_academic_office,tbu.grading.classification.line academic_office,tbu.grading.classification.line,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grading_classification_line_sys_admin,tbu.grading.classification.line sys_admin read,tbu.grading.classification.line,tbu_base.group_tbu_sys_admin,r,
+access_tbu_grading_classification_line_faculty_leader,tbu.grading.classification.line faculty_leader read,tbu.grading.classification.line,tbu_base.group_tbu_faculty_leader,r,"[('policy_id.state', 'in', ('active', 'archived'))]"
+access_tbu_grading_warning_rule_academic_office,tbu.grading.warning.rule academic_office,tbu.grading.warning.rule,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grading_warning_rule_sys_admin,tbu.grading.warning.rule sys_admin read,tbu.grading.warning.rule,tbu_base.group_tbu_sys_admin,r,
+access_tbu_grading_warning_rule_faculty_leader,tbu.grading.warning.rule faculty_leader read,tbu.grading.warning.rule,tbu_base.group_tbu_faculty_leader,r,"[('policy_id.state', 'in', ('active', 'archived'))]"
+access_tbu_grade_sheet_academic_office,tbu.grade.sheet academic_office,tbu.grade.sheet,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grade_sheet_sys_admin,tbu.grade.sheet sys_admin read,tbu.grade.sheet,tbu_base.group_tbu_sys_admin,r,
+access_tbu_grade_sheet_faculty_leader,tbu.grade.sheet faculty_leader read own,tbu.grade.sheet,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_grade_sheet_lecturer_read,tbu.grade.sheet lecturer read assigned,tbu.grade.sheet,tbu_base.group_tbu_lecturer,r,"[('lecturer_id.user_id', '=', user.id)]"
+access_tbu_grade_sheet_lecturer_write,tbu.grade.sheet lecturer write draft,tbu.grade.sheet,tbu_base.group_tbu_lecturer,u,"[('lecturer_id.user_id', '=', user.id), ('state', '=', 'draft')]"
+access_tbu_grade_sheet_component_academic_office,tbu.grade.sheet.component academic_office,tbu.grade.sheet.component,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grade_sheet_component_sys_admin,tbu.grade.sheet.component sys_admin read,tbu.grade.sheet.component,tbu_base.group_tbu_sys_admin,r,
+access_tbu_grade_sheet_component_faculty_leader,tbu.grade.sheet.component faculty_leader read own,tbu.grade.sheet.component,tbu_base.group_tbu_faculty_leader,r,"[('sheet_id.faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_grade_sheet_component_lecturer,tbu.grade.sheet.component lecturer read assigned,tbu.grade.sheet.component,tbu_base.group_tbu_lecturer,r,"[('sheet_id.lecturer_id.user_id', '=', user.id)]"
+access_tbu_grade_line_academic_office,tbu.grade.line academic_office,tbu.grade.line,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grade_line_sys_admin,tbu.grade.line sys_admin read,tbu.grade.line,tbu_base.group_tbu_sys_admin,r,
+access_tbu_grade_line_faculty_leader,tbu.grade.line faculty_leader read own,tbu.grade.line,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_grade_line_lecturer_read,tbu.grade.line lecturer read assigned,tbu.grade.line,tbu_base.group_tbu_lecturer,r,"[('lecturer_id.user_id', '=', user.id)]"
+access_tbu_grade_line_lecturer_write,tbu.grade.line lecturer write draft,tbu.grade.line,tbu_base.group_tbu_lecturer,u,"[('lecturer_id.user_id', '=', user.id), ('sheet_state', '=', 'draft')]"
+access_tbu_grade_component_score_academic_office,tbu.grade.component.score academic_office,tbu.grade.component.score,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grade_component_score_sys_admin,tbu.grade.component.score sys_admin read,tbu.grade.component.score,tbu_base.group_tbu_sys_admin,r,
+access_tbu_grade_component_score_faculty_leader,tbu.grade.component.score faculty_leader read own,tbu.grade.component.score,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_grade_component_score_lecturer_read,tbu.grade.component.score lecturer read assigned,tbu.grade.component.score,tbu_base.group_tbu_lecturer,r,"[('lecturer_id.user_id', '=', user.id)]"
+access_tbu_grade_component_score_lecturer_write,tbu.grade.component.score lecturer write draft,tbu.grade.component.score,tbu_base.group_tbu_lecturer,u,"[('lecturer_id.user_id', '=', user.id), ('sheet_state', '=', 'draft')]"
+access_tbu_student_term_summary_academic_office,tbu.student.term.summary academic_office,tbu.student.term.summary,tbu_base.group_tbu_academic_office,crud,
+access_tbu_student_term_summary_sys_admin,tbu.student.term.summary sys_admin read,tbu.student.term.summary,tbu_base.group_tbu_sys_admin,r,
+access_tbu_student_term_summary_faculty_leader,tbu.student.term.summary faculty_leader read own,tbu.student.term.summary,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_student_term_summary_student,tbu.student.term.summary student read self,tbu.student.term.summary,tbu_base.group_tbu_student,r,"[('student_id.user_id', '=', user.id)]"

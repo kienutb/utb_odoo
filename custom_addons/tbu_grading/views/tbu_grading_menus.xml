@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tbu_grading_root"
+              name="Khảo thí &amp; Điểm"
+              parent="tbu_base.menu_tbu_root"
+              sequence="80"
+              groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+    <menuitem id="menu_tbu_grade_sheet"
+              name="Phiếu điểm lớp học phần"
+              parent="menu_tbu_grading_root"
+              action="action_tbu_grade_sheet"
+              sequence="10"/>
+    <menuitem id="menu_tbu_student_term_summary"
+              name="Tổng kết học kỳ &amp; Cảnh báo"
+              parent="menu_tbu_grading_root"
+              action="action_tbu_student_term_summary"
+              sequence="20"/>
+    <menuitem id="menu_tbu_grading_policy"
+              name="Quy chế chấm điểm"
+              parent="menu_tbu_grading_root"
+              action="action_tbu_grading_policy"
+              sequence="30"/>
+</odoo>

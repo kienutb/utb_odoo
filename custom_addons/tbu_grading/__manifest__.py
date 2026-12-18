@@ -1,0 +1,21 @@
+{
+    'name': 'TBU-UIS Grading & Transcripts',
+    'version': '20.0.1.0.0',
+    'summary': 'Quản lý quy chế điểm, phiếu điểm lớp học phần, GPA/CPA, cảnh báo học vụ và bảng điểm TBU-UIS',
+    'category': 'Education',
+    'author': 'TBU-UIS Team',
+    'license': 'LGPL-3',
+    'depends': ['tbu_records', 'tbu_enrollment'],
+    'external_dependencies': {'python': ['xlsxwriter', 'reportlab']},
+    'data': [
+        'security/ir.access.csv',
+        'data/tbu_grading_data.xml',
+        'views/tbu_grading_policy_views.xml',
+        'views/tbu_grade_sheet_views.xml',
+        'views/tbu_student_term_summary_views.xml',
+        'views/tbu_grading_menus.xml',
+        'views/tbu_grading_portal_templates.xml',
+    ],
+    'application': False,
+    'installable': True,
+}
