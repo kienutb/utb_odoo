@@ -1,0 +1,37 @@
+# Chặn toàn bộ thư mục/file lõi Odoo 20 (cả bản Source và bản cài Windows)
+Odoo_20/
+addons/
+odoo/
+enterprise/
+server/
+PostgreSQL/
+python/
+thirdparty/
+sessions/
+nssm/
+vcredist/
+setup/
+debian/
+odoo-bin
+requirements.txt
+Uninstall.exe
+
+# Chặn file cấu hình chứa mật khẩu thật (chỉ giữ lại file mẫu .example)
+odoo.conf
+config/odoo.conf
+config/odoo_test.conf
+!config/odoo.conf.example
+!config/odoo_test.conf.example
+
+# Chặn môi trường ảo Python, dữ liệu local, cache, log và file rác hệ điều hành
+.local_data_dir/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+logs/
+*.log
+filestore/
+.DS_Store
+Thumbs.db
+.env

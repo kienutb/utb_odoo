@@ -1,0 +1,19 @@
+# Sao chép file này thành config\odoo_test.conf trước khi chạy test.
+# KHÔNG commit config\odoo_test.conf lên Git.
+# Tên DB kiểm thử BẮT BUỘC phải bắt đầu bằng "tbu_test_" (ví dụ: tbu_test_db).
+
+[options]
+addons_path = D:\coding\Odoo_20\server\odoo\addons,D:\coding\Odoo_20\custom_addons
+http_port = 8070
+data_dir = D:\coding\Odoo_20\.local_data_dir
+
+db_host = CHANGE_ME
+db_port = CHANGE_ME
+db_user = CHANGE_ME
+db_password = CHANGE_ME
+admin_passwd = CHANGE_ME
+
+# Khuyến nghị cho môi trường test local
+list_db = True
+limit_time_cpu = 120
+limit_time_real = 300
