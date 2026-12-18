@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_curriculum_list" model="ir.ui.view">
+        <field name="name">tbu.curriculum.list</field>
+        <field name="model">tbu.curriculum</field>
+        <field name="arch" type="xml">
+            <list string="Khung Chương trình đào tạo">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="major_id"/>
+                <field name="cohort_id"/>
+                <field name="faculty_id"/>
+                <field name="version"/>
+                <field name="total_required_credits"/>
+                <field name="total_available_credits"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_curriculum_form" model="ir.ui.view">
+        <field name="name">tbu.curriculum.form</field>
+        <field name="model">tbu.curriculum</field>
+        <field name="arch" type="xml">
+            <form string="Khung Chương trình đào tạo">
+                <header>
+                    <button name="action_approve" string="Phê duyệt" type="object" class="btn-primary"
+                            invisible="state != 'draft'" groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_archive_version" string="Lưu trữ phiên bản" type="object"
+                            invisible="state != 'approved'" groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_create_new_version" string="Tạo phiên bản mới" type="object"
+                            invisible="state == 'draft'" groups="tbu_base.group_tbu_academic_office"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,archived"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="code" readonly="state != 'draft'"/>
+                        <field name="name" readonly="state != 'draft'"/>
+                        <field name="major_id" readonly="state != 'draft'"/>
+                        <field name="cohort_id" readonly="state != 'draft'"/>
+                        <field name="faculty_id" readonly="1"/>
+                        <field name="version" readonly="state != 'draft'"/>
+                        <field name="total_required_credits" readonly="state != 'draft'"/>
+                        <field name="effective_semester_id" readonly="state != 'draft'"/>
+                        <field name="active" readonly="state != 'draft'"/>
+                        <field name="note" readonly="state != 'draft'"/>
+                    </group>
+                    <group string="Tổng hợp và lịch sử">
+                        <field name="total_available_credits" readonly="1"/>
+                        <field name="total_mandatory_credits" readonly="1"/>
+                        <field name="total_group_min_credits" readonly="1"/>
+                        <field name="approved_by_id" readonly="1"/>
+                        <field name="approved_at" readonly="1"/>
+                        <field name="archived_by_id" readonly="1"/>
+                        <field name="archived_at" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page name="groups" string="Khối kiến thức">
+                            <field name="group_ids" readonly="state != 'draft'">
+                                <list>
+                                    <field name="sequence"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="parent_id"/>
+                                    <field name="group_type"/>
+                                    <field name="min_credits"/>
+                                    <field name="available_credits"/>
+                                    <field name="mandatory_credits"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="lines" string="Chi tiết học phần">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="group_id" domain="[('curriculum_id', '=', parent.id)]"/>
+                                    <field name="course_id"/>
+                                    <field name="recommended_semester"/>
+                                    <field name="sequence"/>
+                                    <field name="is_mandatory"/>
+                                    <field name="credits_snapshot"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_curriculum_search" model="ir.ui.view">
+        <field name="name">tbu.curriculum.search</field>
+        <field name="model">tbu.curriculum</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="major_id"/>
+                <field name="cohort_id"/>
+                <filter name="draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="approved" string="Đã phê duyệt" domain="[('state', '=', 'approved')]"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('state', '=', 'archived')]"/>
+                <filter name="inactive" string="Đã ẩn" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_faculty_id" string="Khoa" context="{'group_by': 'faculty_id'}"/>
+                    <filter name="group_major_id" string="Ngành" context="{'group_by': 'major_id'}"/>
+                    <filter name="group_cohort_id" string="Khóa" context="{'group_by': 'cohort_id'}"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_curriculum" model="ir.actions.act_window">
+        <field name="name">Khung Chương trình đào tạo</field>
+        <field name="res_model">tbu.curriculum</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_curriculum_search"/>
+    </record>
+
+    <record id="view_tbu_curriculum_group_list" model="ir.ui.view">
+        <field name="name">tbu.curriculum.group.list</field>
+        <field name="model">tbu.curriculum.group</field>
+        <field name="arch" type="xml">
+            <list string="Khối kiến thức">
+                <field name="curriculum_id"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="group_type"/>
+                <field name="min_credits"/>
+                <field name="available_credits"/>
+                <field name="mandatory_credits"/>
+                <field name="sequence"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_curriculum_group_form" model="ir.ui.view">
+        <field name="name">tbu.curriculum.group.form</field>
+        <field name="model">tbu.curriculum.group</field>
+        <field name="arch" type="xml">
+            <form string="Khối kiến thức">
+                <sheet>
+                    <group>
+                        <field name="parent_state" invisible="1"/>
+                        <field name="curriculum_id" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="parent_id" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="faculty_id" readonly="1"/>
+                        <field name="code" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="name" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="group_type" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="min_credits" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="sequence" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="available_credits" readonly="1"/>
+                        <field name="mandatory_credits" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_curriculum_line_list" model="ir.ui.view">
+        <field name="name">tbu.curriculum.line.list</field>
+        <field name="model">tbu.curriculum.line</field>
+        <field name="arch" type="xml">
+            <list string="Chi tiết học phần">
+                <field name="curriculum_id"/>
+                <field name="group_id"/>
+                <field name="course_id"/>
+                <field name="recommended_semester"/>
+                <field name="is_mandatory"/>
+                <field name="credits_snapshot"/>
+                <field name="sequence"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_curriculum_line_form" model="ir.ui.view">
+        <field name="name">tbu.curriculum.line.form</field>
+        <field name="model">tbu.curriculum.line</field>
+        <field name="arch" type="xml">
+            <form string="Chi tiết học phần">
+                <sheet>
+                    <group>
+                        <field name="parent_state" invisible="1"/>
+                        <field name="curriculum_id" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="group_id" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="faculty_id" readonly="1"/>
+                        <field name="course_id" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="recommended_semester" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="is_mandatory" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="credits_snapshot" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="course_credits" readonly="1"/>
+                        <field name="sequence" readonly="parent_state and parent_state != 'draft'"/>
+                        <field name="note" readonly="parent_state and parent_state != 'draft'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>
