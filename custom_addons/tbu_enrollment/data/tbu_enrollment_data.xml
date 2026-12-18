@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="param_tbu_enrollment_default_min_credits" model="tbu.system.parameter">
+            <field name="name">Số tín chỉ tối thiểu mặc định mỗi đợt đăng ký</field>
+            <field name="code">tbu.enrollment.default_min_credits</field>
+            <field name="category">enrollment</field>
+            <field name="value_type">float</field>
+            <field name="value_raw">0.0</field>
+            <field name="version">1</field>
+            <field name="effective_from">2026-01-01</field>
+            <field name="state">active</field>
+            <field name="activated_by_id" ref="base.user_root"/>
+            <field name="description">Số tín chỉ tối thiểu mặc định khi tạo đợt đăng ký tín chỉ mới.</field>
+        </record>
+
+        <record id="param_tbu_enrollment_default_max_credits" model="tbu.system.parameter">
+            <field name="name">Số tín chỉ tối đa mặc định mỗi đợt đăng ký</field>
+            <field name="code">tbu.enrollment.default_max_credits</field>
+            <field name="category">enrollment</field>
+            <field name="value_type">float</field>
+            <field name="value_raw">24.0</field>
+            <field name="version">1</field>
+            <field name="effective_from">2026-01-01</field>
+            <field name="state">active</field>
+            <field name="activated_by_id" ref="base.user_root"/>
+            <field name="description">Số tín chỉ tối đa mặc định khi tạo đợt đăng ký tín chỉ mới.</field>
+        </record>
+
+        <record id="param_tbu_enrollment_allow_overload_override" model="tbu.system.parameter">
+            <field name="name">Cho phép đặc cách vượt hạn mức tín chỉ</field>
+            <field name="code">tbu.enrollment.allow_overload_override</field>
+            <field name="category">enrollment</field>
+            <field name="value_type">bool</field>
+            <field name="value_raw">false</field>
+            <field name="version">1</field>
+            <field name="effective_from">2026-01-01</field>
+            <field name="state">active</field>
+            <field name="activated_by_id" ref="base.user_root"/>
+            <field name="description">Tham số quy chế cho phép đặc cách vượt hạn mức tín chỉ khi đăng ký (true/false).</field>
+        </record>
+
+    </data>
+</odoo>

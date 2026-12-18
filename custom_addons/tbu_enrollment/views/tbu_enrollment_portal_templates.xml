@@ -1,0 +1,536 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_breadcrumbs_tbu_enrollment" inherit_id="portal.portal_breadcrumbs" name="Điều hướng Đăng ký tín chỉ TBU-UIS">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'tbu_student_enrollment'" class="breadcrumb-item">
+                <a href="/my/tbu/student">Cổng Sinh viên</a>
+            </li>
+            <li t-if="page_name == 'tbu_student_enrollment'" class="breadcrumb-item active" aria-current="page">Đăng ký tín chỉ</li>
+            <li t-if="page_name == 'tbu_student_schedule'" class="breadcrumb-item">
+                <a href="/my/tbu/student">Cổng Sinh viên</a>
+            </li>
+            <li t-if="page_name == 'tbu_student_schedule'" class="breadcrumb-item active" aria-current="page">Thời khóa biểu</li>
+            <li t-if="page_name == 'tbu_lecturer_schedule'" class="breadcrumb-item">
+                <a href="/my/tbu/lecturer">Cổng Giảng viên</a>
+            </li>
+            <li t-if="page_name == 'tbu_lecturer_schedule'" class="breadcrumb-item active" aria-current="page">Lịch giảng dạy</li>
+            <li t-if="page_name == 'tbu_lecturer_section_students'" class="breadcrumb-item">
+                <a href="/my/tbu/lecturer">Cổng Giảng viên</a>
+            </li>
+            <li t-if="page_name == 'tbu_lecturer_section_students'" class="breadcrumb-item">
+                <a href="/my/tbu/lecturer/schedule">Lịch giảng dạy</a>
+            </li>
+            <li t-if="page_name == 'tbu_lecturer_section_students'" class="breadcrumb-item active" aria-current="page">Danh sách sinh viên</li>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_shell_enrollment" inherit_id="tbu_portal.portal_tbu_shell" name="Menu Đăng ký &amp; TKB TBU-UIS">
+        <xpath expr="//li[@id='tbu_portal_student_sidebar_links']" position="inside">
+            <a t-attf-class="nav-link #{'active' if tbu_portal_active_nav == 'enrollment' else ''}"
+               t-att-aria-current="'page' if tbu_portal_active_nav == 'enrollment' else None"
+               href="/my/tbu/student/enrollment">Đăng ký tín chỉ</a>
+            <a t-attf-class="nav-link #{'active' if tbu_portal_active_nav == 'schedule' else ''}"
+               t-att-aria-current="'page' if tbu_portal_active_nav == 'schedule' else None"
+               href="/my/tbu/student/schedule">Thời khóa biểu</a>
+        </xpath>
+        <xpath expr="//li[@id='tbu_portal_lecturer_sidebar_links']" position="inside">
+            <a t-attf-class="nav-link #{'active' if tbu_portal_active_nav == 'schedule' else ''}"
+               t-att-aria-current="'page' if tbu_portal_active_nav == 'schedule' else None"
+               href="/my/tbu/lecturer/schedule">Lịch giảng dạy &amp; Lớp học phần</a>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_student_dashboard_enrollment" inherit_id="tbu_portal.portal_tbu_student_dashboard" name="Thẻ tổng quan Đăng ký tín chỉ Sinh viên">
+        <xpath expr="//div[@id='tbu_portal_student_cards']" position="inside">
+            <div class="col-12 col-md-6">
+                <a id="tbu_portal_student_card_enrollment" href="/my/tbu/student/enrollment"
+                   class="card shadow-sm border-0 h-100 text-decoration-none">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="h5 mb-0">Đăng ký tín chỉ</span>
+                            <span class="badge text-bg-primary">
+                                <t t-out="'%.1f' % (enrolled_total_credits or 0.0)"/> tín chỉ
+                            </span>
+                        </div>
+                        <p class="text-body-secondary mb-0">
+                            Hiện đã đăng ký <strong t-out="enrolled_section_count or 0"/> lớp học phần.
+                        </p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-md-6">
+                <a id="tbu_portal_student_card_schedule" href="/my/tbu/student/schedule"
+                   class="card shadow-sm border-0 h-100 text-decoration-none">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="h5 mb-0">Thời khóa biểu chính thức</span>
+                            <span class="badge text-bg-secondary">
+                                <t t-out="enrolled_section_count or 0"/> lớp
+                            </span>
+                        </div>
+                        <p class="text-body-secondary mb-0">
+                            Xem lịch học chi tiết theo ngày trong tuần và phòng học.
+                        </p>
+                    </div>
+                </a>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_lecturer_dashboard_enrollment" inherit_id="tbu_portal.portal_tbu_lecturer_dashboard" name="Thẻ tổng quan Giảng dạy Giảng viên">
+        <xpath expr="//div[@id='tbu_portal_lecturer_cards']" position="inside">
+            <div class="col-12 col-md-6">
+                <a id="tbu_portal_lecturer_card_schedule" href="/my/tbu/lecturer/schedule"
+                   class="card shadow-sm border-0 h-100 text-decoration-none">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="h5 mb-0">Lịch giảng dạy &amp; Danh sách sinh viên</span>
+                            <span class="badge text-bg-primary">
+                                <t t-out="lecturer_section_count or 0"/> lớp
+                            </span>
+                        </div>
+                        <p class="text-body-secondary mb-0">
+                            Theo dõi thời khóa biểu giảng dạy và danh sách sinh viên của các lớp phụ trách.
+                        </p>
+                    </div>
+                </a>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_student_enrollment" name="Cổng Đăng ký Tín chỉ Sinh viên">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="h3 mb-0">Đăng ký tín chỉ</h1>
+                <a href="/my/tbu/student/schedule" class="btn btn-outline-secondary btn-sm">Xem thời khóa biểu</a>
+            </div>
+
+            <div t-if="notice" class="alert alert-success" role="status" t-out="notice"/>
+            <div t-if="error_message" class="alert alert-danger" role="alert" t-out="error_message"/>
+
+            <t t-if="not period">
+                <div class="alert alert-info" role="status">
+                    Hiện chưa có đợt đăng ký tín chỉ nào đang mở phù hợp với khóa tuyển sinh của bạn.
+                </div>
+            </t>
+            <t t-else="">
+                <section class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <h2 class="h5 mb-1">
+                                    [<t t-out="period['code']"/>] <t t-out="period['name']"/>
+                                </h2>
+                                <div class="text-body-secondary small">
+                                    Học kỳ: <strong t-out="period['semester_name'] or period['semester_code']"/>
+                                    <span class="mx-2">|</span>
+                                    Khóa áp dụng: <strong t-out="period['cohort_names']"/>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-semibold">
+                                    Tín chỉ hiện tại:
+                                    <span class="badge text-bg-primary">
+                                        <t t-out="'%.1f' % (current_credits or 0.0)"/>
+                                        / <t t-out="'%.1f' % (max_credits or 0.0)"/>
+                                    </span>
+                                </div>
+                                <div class="small text-body-secondary">
+                                    Tối thiểu: <t t-out="'%.1f' % (min_credits or 0.0)"/> tín chỉ
+                                </div>
+                            </div>
+                        </div>
+                        <dl class="row small mb-2">
+                            <dt class="col-sm-4 col-lg-3">Thời gian đăng ký</dt>
+                            <dd class="col-sm-8 col-lg-9">
+                                <span t-out="period['start_datetime']" t-options="{'widget': 'datetime'}"/>
+                                -
+                                <span t-out="period['end_datetime']" t-options="{'widget': 'datetime'}"/>
+                            </dd>
+                            <dt class="col-sm-4 col-lg-3">Hạn rút / đổi học phần</dt>
+                            <dd class="col-sm-8 col-lg-9">
+                                <span t-out="period['effective_drop_until']" t-options="{'widget': 'datetime'}"/>
+                            </dd>
+                        </dl>
+                        <div class="d-flex flex-wrap gap-2 small">
+                            <span t-if="period['enforce_prerequisites']" class="badge text-bg-light border">Kiểm tra tiên quyết</span>
+                            <span t-if="period['allow_retake']" class="badge text-bg-light border">Cho phép học lại / cải thiện</span>
+                            <span t-if="period['allow_cross_curriculum']" class="badge text-bg-light border">Cho phép ngoài CTĐT</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <h2 class="h5 mb-3">Học phần đã đăng ký trong kỳ (<t t-out="len(enrolled_items)"/>)</h2>
+                        <t t-if="not enrolled_items">
+                            <p class="text-body-secondary mb-0">Bạn chưa đăng ký lớp học phần nào trong học kỳ này.</p>
+                        </t>
+                        <div t-else="" class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Lớp học phần</th>
+                                        <th>Học phần</th>
+                                        <th>TC</th>
+                                        <th>Phân loại</th>
+                                        <th>Lịch học &amp; Giảng viên</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="enrolled_items" t-as="item">
+                                        <td>
+                                            <div class="fw-semibold" t-out="item['section_code']"/>
+                                            <div class="small text-body-secondary" t-out="item['section_name']"/>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold" t-out="item['course_code']"/>
+                                            <div class="small text-body-secondary" t-out="item['course_name']"/>
+                                        </td>
+                                        <td t-out="'%.1f' % (item['credits_snapshot'] or 0.0)"/>
+                                        <td>
+                                            <span class="badge text-bg-info" t-out="item['enrollment_type_label']"/>
+                                        </td>
+                                        <td class="small">
+                                            <div t-if="item['lecturer_name']" t-out="item['lecturer_name']"/>
+                                            <div class="text-body-secondary" t-out="item['schedule_summary'] or 'Chưa có lịch chi tiết'"/>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex flex-column gap-2">
+                                                <t t-if="item['can_drop']">
+                                                    <form action="/my/tbu/student/enrollment/drop" method="post" class="d-flex flex-wrap gap-1">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="enrollment_id" t-att-value="item['enrollment_id']"/>
+                                                        <input type="text" name="reason" class="form-control form-control-sm"
+                                                               placeholder="Lý do rút (tùy chọn)"/>
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">Rút học phần</button>
+                                                    </form>
+                                                </t>
+                                                <div t-else="" class="small text-body-secondary" t-out="item['drop_blocked_reason']"/>
+
+                                                <t t-if="item['swap_options']">
+                                                    <form action="/my/tbu/student/enrollment/swap" method="post" class="d-flex flex-wrap gap-1">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="old_enrollment_id" t-att-value="item['enrollment_id']"/>
+                                                        <input type="hidden" name="idempotency_key"
+                                                               t-attf-value="#{idempotency_token}-swap-#{item['enrollment_id']}"/>
+                                                        <select name="new_section_id" class="form-select form-select-sm" aria-label="Chọn lớp học phần đổi sang">
+                                                            <t t-foreach="item['swap_options']" t-as="opt">
+                                                                <option t-att-value="opt['section_id']">
+                                                                    <t t-out="opt['code']"/> - <t t-out="opt['course_code']"/>
+                                                                    (Còn <t t-out="opt['remaining_seats']"/> chỗ)
+                                                                </option>
+                                                            </t>
+                                                        </select>
+                                                        <button type="submit" class="btn btn-sm btn-outline-primary">Đổi lớp</button>
+                                                    </form>
+                                                </t>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h2 class="h5 mb-3">Danh sách lớp học phần đang mở (<t t-out="len(open_sections)"/>)</h2>
+                        <t t-if="not open_sections">
+                            <p class="text-body-secondary mb-0">Hiện chưa có lớp học phần nào đang mở đăng ký trong học kỳ này.</p>
+                        </t>
+                        <div t-else="" class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Lớp học phần</th>
+                                        <th>Học phần</th>
+                                        <th>TC</th>
+                                        <th>Sĩ số</th>
+                                        <th>Lịch học &amp; Giảng viên</th>
+                                        <th>Trạng thái / Đăng ký</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="open_sections" t-as="sec">
+                                        <td>
+                                            <div class="fw-semibold" t-out="sec['code']"/>
+                                            <div class="small text-body-secondary" t-out="sec['name']"/>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold" t-out="sec['course_code']"/>
+                                            <div class="small text-body-secondary" t-out="sec['course_name']"/>
+                                            <span class="badge text-bg-light border mt-1" t-out="sec['enrollment_type_label']"/>
+                                        </td>
+                                        <td t-out="'%.1f' % (sec['credits'] or 0.0)"/>
+                                        <td>
+                                            <span t-out="sec['enrolled_count']"/>/<span t-out="sec['max_capacity']"/>
+                                            <div class="small text-body-secondary">Còn <t t-out="sec['remaining_seats']"/> chỗ</div>
+                                        </td>
+                                        <td class="small">
+                                            <div t-if="sec['lecturer_name']" t-out="sec['lecturer_name']"/>
+                                            <div class="text-body-secondary" t-out="sec['schedule_summary'] or 'Chưa có lịch chi tiết'"/>
+                                        </td>
+                                        <td>
+                                            <t t-if="sec['eligible']">
+                                                <form action="/my/tbu/student/enrollment/register" method="post">
+                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                    <input type="hidden" name="section_id" t-att-value="sec['section_id']"/>
+                                                    <input type="hidden" name="period_id" t-att-value="period['id']"/>
+                                                    <input type="hidden" name="idempotency_key"
+                                                           t-attf-value="#{idempotency_token}-reg-#{sec['section_id']}"/>
+                                                    <button type="submit" class="btn btn-sm btn-primary">Đăng ký</button>
+                                                </form>
+                                            </t>
+                                            <span t-else="" class="badge text-bg-secondary text-wrap text-start" t-out="sec['status_message']"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </t>
+        </t>
+    </template>
+
+    <template id="portal_tbu_student_schedule" name="Thời khóa biểu Sinh viên TBU-UIS">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="h3 mb-0">Thời khóa biểu chính thức</h1>
+                <a href="/my/tbu/student/enrollment" class="btn btn-outline-primary btn-sm">Đăng ký tín chỉ</a>
+            </div>
+
+            <section class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Lịch học theo ngày trong tuần</h2>
+                    <t t-if="not schedule_entries">
+                        <p class="text-body-secondary mb-0">Hiện chưa có buổi học nào trong thời khóa biểu của bạn.</p>
+                    </t>
+                    <div t-else="" class="d-flex flex-column gap-3">
+                        <t t-foreach="schedule_by_day" t-as="day_group">
+                            <div t-if="day_group['entries']" class="border rounded-3 p-3">
+                                <h3 class="h6 mb-2" t-out="day_group['day_label']"/>
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Tiết / Giờ</th>
+                                                <th>Lớp học phần</th>
+                                                <th>Học phần</th>
+                                                <th>Phòng học</th>
+                                                <th>Giảng viên</th>
+                                                <th>Thời gian học</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="day_group['entries']" t-as="entry">
+                                                <td t-out="entry['slot_label']"/>
+                                                <td class="fw-semibold" t-out="entry['section_code']"/>
+                                                <td>
+                                                    <span t-out="entry['course_code']"/> - <span t-out="entry['course_name']"/>
+                                                </td>
+                                                <td t-out="entry['room_code']"/>
+                                                <td t-out="entry['lecturer_name'] or '-'"/>
+                                                <td class="small">
+                                                    <span t-out="entry['start_date']" t-options="{'widget': 'date'}"/>
+                                                    -
+                                                    <span t-out="entry['end_date']" t-options="{'widget': 'date'}"/>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Danh sách lớp học phần đang theo học (<t t-out="len(enrolled_records)"/>)</h2>
+                    <t t-if="not enrolled_records">
+                        <p class="text-body-secondary mb-0">Bạn chưa có lớp học phần nào ở trạng thái đã đăng ký.</p>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Học kỳ</th>
+                                    <th>Mã lớp</th>
+                                    <th>Học phần</th>
+                                    <th>TC</th>
+                                    <th>Giảng viên</th>
+                                    <th>Tóm tắt lịch</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="enrolled_records" t-as="enr">
+                                    <td t-out="enr.semester_code"/>
+                                    <td class="fw-semibold" t-out="enr.section_code"/>
+                                    <td>
+                                        <span t-out="enr.course_code"/> - <span t-out="enr.course_name"/>
+                                    </td>
+                                    <td t-out="'%.1f' % (enr.credits_snapshot or 0.0)"/>
+                                    <td t-out="enr.lecturer_name or '-'"/>
+                                    <td class="small" t-out="enr.schedule_summary or '-'"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="portal_tbu_lecturer_schedule" name="Lịch giảng dạy Giảng viên TBU-UIS">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <h1 class="h3 mb-3">Lịch giảng dạy &amp; Lớp học phần</h1>
+
+            <section class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Các lớp học phần được phân công (<t t-out="len(sections)"/>)</h2>
+                    <t t-if="not sections">
+                        <p class="text-body-secondary mb-0">Hiện chưa có lớp học phần nào được phân công cho bạn.</p>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Học kỳ</th>
+                                    <th>Lớp học phần</th>
+                                    <th>Học phần</th>
+                                    <th>Sĩ số</th>
+                                    <th>Trạng thái</th>
+                                    <th>Danh sách sinh viên</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="sections" t-as="sec">
+                                    <td t-out="sec.semester_code"/>
+                                    <td>
+                                        <div class="fw-semibold" t-out="sec.code"/>
+                                        <div class="small text-body-secondary" t-out="sec.name"/>
+                                    </td>
+                                    <td>
+                                        <span t-out="sec.course_code"/> - <span t-out="sec.course_name"/>
+                                    </td>
+                                    <td>
+                                        <span t-out="sec.enrolled_count"/>/<span t-out="sec.max_capacity"/>
+                                    </td>
+                                    <td>
+                                        <span class="badge text-bg-secondary" t-field="sec.state"/>
+                                    </td>
+                                    <td>
+                                        <a t-attf-href="/my/tbu/lecturer/sections/#{sec.id}/students"
+                                           class="btn btn-sm btn-outline-primary">Xem sinh viên</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Chi tiết lịch giảng dạy (<t t-out="len(schedules)"/>)</h2>
+                    <t t-if="not schedules">
+                        <p class="text-body-secondary mb-0">Chưa có buổi giảng dạy nào được xếp lịch.</p>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Thứ</th>
+                                    <th>Tiết / Giờ</th>
+                                    <th>Học kỳ</th>
+                                    <th>Lớp / Học phần</th>
+                                    <th>Phòng học</th>
+                                    <th>Từ ngày - Đến ngày</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="schedules" t-as="sched">
+                                    <td t-out="weekday_labels.get(sched.day_of_week, sched.day_of_week)"/>
+                                    <td t-out="sched.slot_label"/>
+                                    <td t-out="sched.semester_code"/>
+                                    <td>
+                                        <div class="fw-semibold" t-out="sched.section_id.code"/>
+                                        <div class="small text-body-secondary">
+                                            <t t-out="sched.course_code"/> - <t t-out="sched.course_name"/>
+                                        </div>
+                                    </td>
+                                    <td t-out="sched.room_code"/>
+                                    <td class="small">
+                                        <span t-field="sched.start_date"/>
+                                        -
+                                        <span t-field="sched.end_date"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="portal_tbu_lecturer_section_students" name="Danh sách sinh viên lớp học phần">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h1 class="h3 mb-1">
+                        Danh sách sinh viên lớp [<t t-out="section.code"/>] <t t-out="section.name"/>
+                    </h1>
+                    <div class="text-body-secondary small">
+                        Học kỳ: <strong t-out="section.semester_code"/>
+                        <span class="mx-2">|</span>
+                        Học phần: <strong t-out="section.course_code"/> - <t t-out="section.course_name"/>
+                        <span class="mx-2">|</span>
+                        Sĩ số: <strong t-out="section.enrolled_count"/>/<t t-out="section.max_capacity"/>
+                    </div>
+                </div>
+                <a href="/my/tbu/lecturer/schedule" class="btn btn-outline-secondary btn-sm">Quay lại lịch giảng dạy</a>
+            </div>
+
+            <section class="card shadow-sm border-0">
+                <div class="card-body">
+                    <t t-if="not enrollments">
+                        <p class="text-body-secondary mb-0">Hiện chưa có sinh viên nào đăng ký vào lớp học phần này.</p>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Mã sinh viên</th>
+                                    <th>Họ và tên</th>
+                                    <th>Loại đăng ký</th>
+                                    <th>Thời điểm đăng ký</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="enrollments" t-as="enr">
+                                    <td t-out="enr_index + 1"/>
+                                    <td class="fw-semibold" t-out="enr.student_code"/>
+                                    <td t-out="enr.student_name"/>
+                                    <td>
+                                        <span class="badge text-bg-light border"
+                                              t-out="enrollment_type_labels.get(enr.enrollment_type, enr.enrollment_type)"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="enr.enrolled_at"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

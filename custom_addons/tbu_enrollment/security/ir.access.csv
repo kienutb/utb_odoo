@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_tbu_enrollment_period_academic_office,tbu.enrollment.period academic_office,tbu.enrollment.period,tbu_base.group_tbu_academic_office,crud,
+access_tbu_enrollment_period_sys_admin,tbu.enrollment.period sys_admin read,tbu.enrollment.period,tbu_base.group_tbu_sys_admin,r,
+access_tbu_enrollment_period_faculty_leader,tbu.enrollment.period faculty_leader read published,tbu.enrollment.period,tbu_base.group_tbu_faculty_leader,r,"[('semester_id.state', 'in', ('open', 'closed'))]"
+access_tbu_enrollment_period_student,tbu.enrollment.period student read open,tbu.enrollment.period,tbu_base.group_tbu_student,r,"[('state', '=', 'open'), ('active', '=', True)]"
+access_tbu_enrollment_academic_office,tbu.enrollment academic_office,tbu.enrollment,tbu_base.group_tbu_academic_office,crud,
+access_tbu_enrollment_sys_admin,tbu.enrollment sys_admin read,tbu.enrollment,tbu_base.group_tbu_sys_admin,r,
+access_tbu_enrollment_faculty_leader,tbu.enrollment faculty_leader read own,tbu.enrollment,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_enrollment_accountant,tbu.enrollment accountant read billing,tbu.enrollment,tbu_base.group_tbu_accountant,r,"[('state', 'in', ('enrolled', 'dropped'))]"
+access_tbu_enrollment_lecturer,tbu.enrollment lecturer read assigned,tbu.enrollment,tbu_base.group_tbu_lecturer,r,"[('state', '=', 'enrolled'), ('section_id.state', 'in', ('open', 'locked', 'closed')), '|', ('section_id.lecturer_id.user_id', '=', user.id), ('section_id.schedule_ids.effective_lecturer_id.user_id', '=', user.id)]"
+access_tbu_enrollment_student,tbu.enrollment student read self,tbu.enrollment,tbu_base.group_tbu_student,r,"[('student_id.user_id', '=', user.id)]"

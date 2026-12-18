@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tbu_enrollment_view_list" model="ir.ui.view">
+        <field name="name">tbu.enrollment.list</field>
+        <field name="model">tbu.enrollment</field>
+        <field name="arch" type="xml">
+            <list string="Danh sách Đăng ký học phần">
+                <field name="student_code"/>
+                <field name="student_name"/>
+                <field name="section_code"/>
+                <field name="section_name" optional="hide"/>
+                <field name="course_code"/>
+                <field name="course_name"/>
+                <field name="semester_code"/>
+                <field name="lecturer_name" optional="show"/>
+                <field name="schedule_summary" optional="hide"/>
+                <field name="credits_snapshot"/>
+                <field name="enrollment_type"/>
+                <field name="enrolled_at"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tbu_enrollment_view_form" model="ir.ui.view">
+        <field name="name">tbu.enrollment.form</field>
+        <field name="model">tbu.enrollment</field>
+        <field name="arch" type="xml">
+            <form string="Đăng ký học phần">
+                <header>
+                    <button type="object" name="action_drop" string="Rút học phần"
+                            invisible="state != 'enrolled'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button type="object" name="action_cancel_from_ui" string="Hủy bản ghi"
+                            invisible="state != 'enrolled'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <field name="state" widget="statusbar" statusbar_visible="enrolled,dropped,cancelled"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Thông tin đăng ký">
+                            <field name="student_id"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant,tbu_base.group_tbu_student"/>
+                            <field name="student_code"/>
+                            <field name="student_name"/>
+                            <field name="faculty_id"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+                            <field name="period_id"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="enrollment_type"/>
+                            <field name="credits_snapshot"/>
+                        </group>
+                        <group string="Thông tin lớp học phần">
+                            <field name="section_id"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_lecturer"/>
+                            <field name="section_code"/>
+                            <field name="section_name"/>
+                            <field name="course_id"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office"/>
+                            <field name="course_code"/>
+                            <field name="course_name"/>
+                            <field name="semester_id"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+                            <field name="semester_code"/>
+                            <field name="semester_name"/>
+                            <field name="lecturer_name"/>
+                            <field name="schedule_summary"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="audit" string="Nhật ký Đăng ký / Rút / Hủy">
+                            <group>
+                                <group string="Đăng ký">
+                                    <field name="enrolled_at"/>
+                                    <field name="enrolled_by_id"
+                                           groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                    <field name="idempotency_key"
+                                           groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                </group>
+                                <group string="Rút / Hủy">
+                                    <field name="dropped_at"/>
+                                    <field name="dropped_by_id"
+                                           groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                    <field name="drop_reason"/>
+                                    <field name="cancelled_at"/>
+                                    <field name="cancelled_by_id"
+                                           groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                    <field name="cancel_reason"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="tbu_enrollment_view_search" model="ir.ui.view">
+        <field name="name">tbu.enrollment.search</field>
+        <field name="model">tbu.enrollment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_code"/>
+                <field name="student_name"/>
+                <field name="section_code"/>
+                <field name="course_code"/>
+                <field name="course_name"/>
+                <field name="semester_code"/>
+                <filter name="enrolled" string="Đã đăng ký" domain="[('state', '=', 'enrolled')]"/>
+                <filter name="dropped" string="Đã rút" domain="[('state', '=', 'dropped')]"/>
+                <filter name="cancelled" string="Đã hủy" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="normal" string="Đăng ký lần đầu" domain="[('enrollment_type', '=', 'normal')]"/>
+                <filter name="retake" string="Học lại" domain="[('enrollment_type', '=', 'retake')]"/>
+                <filter name="improvement" string="Học cải thiện" domain="[('enrollment_type', '=', 'improvement')]"/>
+                <filter name="override" string="Đặc cách / Phòng Đào tạo" domain="[('enrollment_type', '=', 'override')]"/>
+                <group>
+                    <filter name="group_semester_id" string="Học kỳ" context="{'group_by': 'semester_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+                    <filter name="group_faculty_id" string="Khoa quản lý SV" context="{'group_by': 'faculty_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                    <filter name="group_enrollment_type" string="Loại đăng ký" context="{'group_by': 'enrollment_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_enrollment" model="ir.actions.act_window">
+        <field name="name">Danh sách Đăng ký học phần</field>
+        <field name="res_model">tbu.enrollment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="tbu_enrollment_view_search"/>
+    </record>
+</odoo>

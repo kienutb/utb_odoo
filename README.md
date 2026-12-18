@@ -30,6 +30,16 @@ Script chỉ cho phép chạy trên database có tên bắt đầu bằng **`tbu
   ```
 - Log chi tiết được lưu tự động tại `docs\qa\last_run_<Module>.log`. Gate chỉ PASS khi `test count > 0` và `0 failed, 0 error(s)`.
 
+### 3.1. Chạy Load Test Cục bộ `tbu_enrollment` (Gate R1)
+Sau khi cài đặt `tbu_enrollment` trên DB test có tiền tố `tbu_test_` (ví dụ `tbu_test_load`), chạy kịch bản mô phỏng tranh chấp đa kết nối PostgreSQL bằng `python\python.exe`:
+
+```powershell
+D:\coding\Odoo_20\python\python.exe D:\coding\Odoo_20\tests\load\load_test_enrollment.py --db tbu_test_load --cleanup
+```
+
+- Script bắt buộc `--db` khớp `^tbu_test_.+` (từ chối nếu sai tên DB) và hỗ trợ tùy chỉnh `--config`, `--students` (`60`), `--sections` (`12`), `--capacity` (`15`), `--workers` (`24`), `--rounds` (`3`), `--cleanup` (dọn dữ liệu benchmark sau khi hậu kiểm).
+- Kết quả chỉ PASS khi `GATE_R1_LOAD_AUDIT : PASS` (`0` oversell, `0` vượt tín chỉ, `0` trùng đăng ký, `0` trùng TKB, `0` deadlock, `0` lỗi ngoài dự kiến).
+
 ## 4. Quy trình Làm việc Hybrid (Antigravity + Codex)
 Mỗi module đi qua **4 nhịp** theo [implementation_plan.md](implementation_plan.md) (v5.1) và [AGENTS.md](AGENTS.md):
 1. **Nhịp 1 (Antigravity — A1):** Viết `docs/specs/<module>.md` (ERD, Data Dictionary, `security/ir.access.csv`) -> chờ duyệt.
@@ -44,3 +54,4 @@ Mỗi module đi qua **4 nhịp** theo [implementation_plan.md](implementation_p
 - **`P05 — tbu_records`:** [Hướng dẫn Sổ Kết quả Học tập Chính thức & Import CSV (`tbu_records_guide.md`)](docs/guides/tbu_records_guide.md) *(PASS Gate P05 — [Báo cáo QA](docs/qa/tbu_records_report.md))*
 - **`P06 — tbu_scheduling`:** [Hướng dẫn Lớp học phần, Phân công Giảng viên & Thời khóa biểu (`tbu_scheduling_guide.md`)](docs/guides/tbu_scheduling_guide.md) *(PASS Gate P06 — [Báo cáo QA](docs/qa/tbu_scheduling_report.md))*
 - **`P07a — tbu_portal`:** [Hướng dẫn Shell Cổng Sinh viên & Giảng viên TBU-UIS (`tbu_portal_guide.md`)](docs/guides/tbu_portal_guide.md) *(PASS Gate P07a — [Báo cáo QA](docs/qa/tbu_portal_report.md))*
+- **`P07b — tbu_enrollment`:** [Hướng dẫn Đăng ký Tín chỉ, Rút/Đổi lớp & TKB Portal (`tbu_enrollment_guide.md`)](docs/guides/tbu_enrollment_guide.md) *(PASS Gate R1 — [Báo cáo QA](docs/qa/tbu_enrollment_report.md))*

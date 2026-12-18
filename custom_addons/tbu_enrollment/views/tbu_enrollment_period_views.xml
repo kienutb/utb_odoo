@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tbu_enrollment_period_view_list" model="ir.ui.view">
+        <field name="name">tbu.enrollment.period.list</field>
+        <field name="model">tbu.enrollment.period</field>
+        <field name="arch" type="xml">
+            <list string="Đợt đăng ký tín chỉ">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="semester_code"/>
+                <field name="semester_name" optional="hide"/>
+                <field name="cohort_names"/>
+                <field name="start_datetime"/>
+                <field name="end_datetime"/>
+                <field name="allow_drop_until" optional="show"/>
+                <field name="min_credits"/>
+                <field name="max_credits"/>
+                <field name="enrollment_count"
+                       groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"
+                       optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tbu_enrollment_period_view_form" model="ir.ui.view">
+        <field name="name">tbu.enrollment.period.form</field>
+        <field name="model">tbu.enrollment.period</field>
+        <field name="arch" type="xml">
+            <form string="Đợt đăng ký tín chỉ">
+                <header>
+                    <button type="object" name="action_open" string="Mở đăng ký" class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button type="object" name="action_close" string="Đóng đợt"
+                            invisible="state != 'open'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button type="object" name="action_cancel" string="Hủy đợt"
+                            invisible="state not in ('draft', 'open')"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,closed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Thông tin đợt đăng ký">
+                            <field name="code" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="name" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="semester_id"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"
+                                   readonly="state in ('closed', 'cancelled')"/>
+                            <field name="semester_code"/>
+                            <field name="semester_name"/>
+                            <field name="cohort_ids" widget="many2many_tags"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"
+                                   readonly="state in ('closed', 'cancelled')"/>
+                            <field name="cohort_names"/>
+                            <field name="enrollment_count"
+                                   groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            <field name="active" readonly="state in ('closed', 'cancelled')"/>
+                        </group>
+                        <group string="Thời gian &amp; Quy chế tín chỉ">
+                            <field name="start_datetime" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="end_datetime" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="allow_drop_until" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="min_credits" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="max_credits" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="enforce_prerequisites" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="allow_retake" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="allow_cross_curriculum" readonly="state in ('closed', 'cancelled')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="audit" string="Ghi chú &amp; Audit"
+                              groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                            <group>
+                                <field name="note"
+                                       groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"
+                                       readonly="state in ('closed', 'cancelled')"/>
+                                <field name="opened_by_id"
+                                       groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                <field name="opened_at"
+                                       groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                <field name="closed_by_id"
+                                       groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                <field name="closed_at"
+                                       groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                <field name="cancelled_by_id"
+                                       groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                                <field name="cancelled_at"
+                                       groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="tbu_enrollment_period_view_search" model="ir.ui.view">
+        <field name="name">tbu.enrollment.period.search</field>
+        <field name="model">tbu.enrollment.period</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="semester_code"/>
+                <field name="semester_name"/>
+                <filter name="draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="open" string="Đang mở" domain="[('state', '=', 'open')]"/>
+                <filter name="closed" string="Đã đóng" domain="[('state', '=', 'closed')]"/>
+                <filter name="cancelled" string="Đã hủy" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_semester_id" string="Học kỳ" context="{'group_by': 'semester_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                    <filter name="group_semester_code" string="Mã học kỳ" context="{'group_by': 'semester_code'}"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_enrollment_period" model="ir.actions.act_window">
+        <field name="name">Đợt đăng ký tín chỉ</field>
+        <field name="res_model">tbu.enrollment.period</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="tbu_enrollment_period_view_search"/>
+    </record>
+</odoo>
