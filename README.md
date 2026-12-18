@@ -39,4 +39,5 @@ Mỗi module đi qua **4 nhịp** theo [implementation_plan.md](implementation_p
 ## 5. Tài liệu Hướng dẫn Sử dụng (`docs/guides/`)
 - **`P01 — tbu_base`:** [Hướng dẫn phân quyền & Tham số hệ thống (`tbu_base_guide.md`)](docs/guides/tbu_base_guide.md) *(OFFICIAL — Đã nghiệm thu Gate P01)*
 - **`P02 — tbu_catalog`:** [Hướng dẫn quản trị Danh mục Đào tạo & Import CSV (`tbu_catalog_guide.md`)](docs/guides/tbu_catalog_guide.md) *(OFFICIAL — Đã nghiệm thu Gate P02)*
+- **`P03 — tbu_curriculum`:** [Hướng dẫn quản lý Học phần & Chương trình Đào tạo (`tbu_curriculum_guide.md`)](docs/guides/tbu_curriculum_guide.md) *(OFFICIAL — Đã nghiệm thu Gate P03)*
 - **`P04 — tbu_people`:** [Hướng dẫn quản lý Hồ sơ Sinh viên, Giảng viên & Tài khoản Portal (`tbu_people_guide.md`)](docs/guides/tbu_people_guide.md) *(OFFICIAL — Đã nghiệm thu Gate P04)*
