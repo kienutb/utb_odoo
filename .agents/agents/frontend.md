@@ -23,4 +23,4 @@ description: Agent 3 (Odoo Frontend/UI Engineer) — Thiết kế XML views, men
 - **KHÔNG** sửa `__manifest__.py` hay `__init__.py`.
 - **KHÔNG** tự thêm hoặc đổi tên field trong `models/*.py` (nếu thiếu field cho UI phải đề xuất lại A1/A2).
 - **KHÔNG** dùng cú pháp XML đã deprecated/bị xóa trong Odoo 20 (`attrs`, `states`, `<tree>`).
-- **KHÔNG** đặt logic phân quyền thực sự ở lớp UI (ẩn nút không thay thế được `ir.model.access.csv` và `ir.rule`).
+- **KHÔNG** đặt logic phân quyền thực sự ở lớp UI (ẩn nút không thay thế được `security/ir.access.csv` và kiểm tra quyền phía server).

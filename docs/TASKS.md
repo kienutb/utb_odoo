@@ -4,10 +4,10 @@
 
 | Mã | Release | Hạng mục / Module | Phụ thuộc | Owner chính | Trạng thái | Ghi chú / Tiêu chí Gate |
 |---|---|---|---|---|---|---|
-| **BOOTSTRAP** | Chuẩn bị | Khởi tạo cấu trúc dự án, AGENTS, Skills, `run_test.ps1` | — | A0 | `DONE (Chờ nghiệm thu)` | Đã chuyển toàn bộ khung dự án vào thư mục gốc `D:\coding\Odoo_20\` |
-| **G00** | Chuẩn bị | Khảo sát Odoo 20 Windows, Python, PostgreSQL & module chuẩn | BOOTSTRAP | A0, A1 | `TODO` | Cập nhật `[CHỜ G00 XÁC MINH]` trong `docs/DECISIONS.md` |
-| **G01** | Chuẩn bị | Chốt ma trận 6 nhóm quyền & Smoke Test `run_test.ps1` | G00 | A0, A2, A4 | `TODO` | Xác nhận `run_test.ps1` chạy với DB `tbu_test_*` |
-| **P01** | R1 | `tbu_base` (Menu gốc, cấu hình dùng chung, 6 nhóm quyền chuẩn) | G01 | A1–A5 | `TODO` | `install` & `upgrade` PASS (`test count > 0`, 0 lỗi) |
+| **BOOTSTRAP** | Chuẩn bị | Khởi tạo cấu trúc dự án, AGENTS, Skills, `run_test.ps1` | — | A0 | `DONE` | Đã chuyển vào `D:\coding\Odoo_20\` và đẩy GitHub (`08ac75a`) |
+| **G00** | Chuẩn bị | Khảo sát Odoo 20 Windows, Python, PostgreSQL & module chuẩn | BOOTSTRAP | A0, A1 | `DONE` | Odoo 20.0-20261217 Community, Py 3.12.3, PG 16.14 Running (`localhost:5432`), đủ 10 core addons & 6 agents/6 skills |
+| **G01** | Chuẩn bị | Chốt ma trận 6 nhóm quyền & Smoke Test `run_test.ps1` | G00 | A0, A1, A4 | `DONE` | Đã chốt ADR-006 + Ma trận 6 nhóm quyền; Smoke Test `tbu_test_smoke` (`install` & `upgrade`) xác nhận PG + `run_test.ps1` OK (`docs/qa/g01_smoke_report.md`) |
+| **P01** | R1 | `tbu_base` (Menu gốc, cấu hình dùng chung, 6 nhóm quyền chuẩn) | G01 | A1–A5 | `DONE` | `install` & `upgrade` PASS (`tbu_base: 12 tests`, `0 failed, 0 error(s)`, `ExitCode: 0`); xem `docs/qa/tbu_base_report.md` & `docs/guides/tbu_base_guide.md` |
 | **P02** | R1 | `tbu_catalog` (Khoa, Bộ môn, Ngành, Khóa, Năm học, Học kỳ, Phòng, Tiết) | P01 | A1–A5 | `TODO` | Import CSV dry-run; `install` & `upgrade` PASS |
 | **P03** | R1 | `tbu_curriculum` (Học phần, CTĐT theo khóa, Tiên quyết/Học trước/Song hành) | P02 | A1–A5 | `TODO` | Chống chu trình đồ thị môn học; `install` & `upgrade` PASS |
 | **P04** | R1 | `tbu_people` (Hồ sơ SV/GV, `res.partner`/`hr.employee`, Portal sandbox) | P02 | A1–A5 | `TODO` | Test cô lập `.with_user()` cho đủ 6 vai trò PASS |
@@ -18,3 +18,15 @@
 | **P08** | R2 | `tbu_grading` + Portal Điểm (**Gate R2**) | P05, P07b | A1–A5 | `TODO` | Chốt >=20 case Test Oracle trong `DECISIONS.md`; khớp 100%, không lộ điểm nháp |
 | **P09** | R3 | `tbu_finance` + Portal Học phí (**Gate R3**) | P07b | A1–A5 | `TODO` | Sinh hóa đơn theo `charge_key` không trùng; cô lập quyền Kế toán PASS |
 | **P10** | R3 | **Hardening & Regression** (Tổng thể 10 module, Backup/Restore, Guides) | P08, P09 | A0, A4, A5 | `TODO` | Nâng cấp + test toàn bộ 10 module PASS, rà soát bảo mật & tài liệu |
+
+---
+
+## Chi tiết Task cho Gate G01 (Sau khi duyệt G00)
+
+| Mã | Việc cần làm | Phụ trách | Tiêu chí hoàn thành | Trạng thái |
+|---|---|---|---|---|
+| **G01.1** | Tạo `config/odoo_test.conf` từ `config/odoo_test.conf.example` (`db_host = localhost`, `db_port = 5432`, user/pass PostgreSQL local) | Người dùng | File tồn tại local và bị `.gitignore` bỏ qua | `DONE` |
+| **G01.2** | Kiểm tra kết nối PostgreSQL local và chuẩn bị DB kiểm thử `tbu_test_smoke` (hoặc `tbu_test_db`) | A4 | Kết nối PostgreSQL thành công trên DB tiền tố `tbu_test_` | `DONE` |
+| **G01.3** | Chốt chi tiết ma trận 6 nhóm quyền chuẩn (`res.groups.privilege` & `ir.access.csv`) trong `docs/DECISIONS.md` | A0, A1 | Đủ 6 vai trò, `default-deny` và chuẩn Odoo 20.0 được ghi nhận | `DONE` |
+| **G01.4** | Chạy Smoke Test bằng `scripts/run_test.ps1` với DB `tbu_test_*` | A4 | Odoo khởi động, chạy test (`install`) và ghi `docs/qa/last_run_*.log` không lỗi | `DONE` |
+| **G01.5** | Rà soát `git status` (chắc chắn không lộ `odoo_test.conf`), đóng Gate G01 và mở `P01 (tbu_base)` | A0 | `G01` đánh dấu `DONE` trong `docs/TASKS.md` | `DONE` |

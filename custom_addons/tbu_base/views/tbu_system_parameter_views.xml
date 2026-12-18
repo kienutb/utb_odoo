@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="tbu_system_parameter_view_list" model="ir.ui.view">
+        <field name="name">tbu.system.parameter.view.list</field>
+        <field name="model">tbu.system.parameter</field>
+        <field name="arch" type="xml">
+            <list string="Tham số hệ thống" decoration-muted="state == 'archived'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="version"/>
+                <field name="value_type"/>
+                <field name="display_value"/>
+                <field name="effective_from"/>
+                <field name="effective_to"/>
+                <field name="is_current" widget="boolean"/>
+                <field name="state" widget="badge"
+                    decoration-info="state == 'draft'"
+                    decoration-success="state == 'active'"
+                    decoration-muted="state == 'archived'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tbu_system_parameter_view_form" model="ir.ui.view">
+        <field name="name">tbu.system.parameter.view.form</field>
+        <field name="model">tbu.system.parameter</field>
+        <field name="arch" type="xml">
+            <form string="Tham số hệ thống">
+                <header>
+                    <button name="action_activate"
+                        string="Kích hoạt"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'draft'"
+                        groups="tbu_base.group_tbu_sys_admin"/>
+                    <button name="action_archive"
+                        string="Lưu trữ"
+                        type="object"
+                        invisible="state != 'active'"
+                        groups="tbu_base.group_tbu_sys_admin"/>
+                    <button name="action_create_new_version"
+                        string="Tạo phiên bản mới"
+                        type="object"
+                        invisible="state == 'draft'"
+                        groups="tbu_base.group_tbu_sys_admin"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,archived"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon"
+                        title="Đã lưu trữ"
+                        bg_color="text-bg-secondary"
+                        invisible="state != 'archived'"/>
+                    <widget name="web_ribbon"
+                        title="Đang hiệu lực"
+                        bg_color="text-bg-success"
+                        invisible="state != 'active'"/>
+                    <group>
+                        <group>
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="code" readonly="state != 'draft'"/>
+                            <field name="category" readonly="state != 'draft'"/>
+                            <field name="version" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="value_type" readonly="state != 'draft'"/>
+                            <field name="effective_from" readonly="state != 'draft'"/>
+                            <field name="effective_to" readonly="state == 'archived'"/>
+                            <field name="is_current"/>
+                        </group>
+                    </group>
+                    <group string="Giá trị tham số">
+                        <field name="value_raw" readonly="state != 'draft'"/>
+                        <field name="display_value"/>
+                    </group>
+                    <notebook>
+                        <page string="Mô tả &amp; Lý do" name="description_reason">
+                            <group>
+                                <field name="change_reason" readonly="state == 'archived'"/>
+                                <field name="description" readonly="state == 'archived'"/>
+                            </group>
+                        </page>
+                        <page string="Nhật ký hệ thống (Audit)" name="audit">
+                            <group>
+                                <group>
+                                    <field name="create_uid" readonly="1"/>
+                                    <field name="create_date" readonly="1"/>
+                                    <field name="write_uid" readonly="1"/>
+                                    <field name="write_date" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="activated_by_id"/>
+                                    <field name="activated_at"/>
+                                    <field name="archived_by_id"/>
+                                    <field name="archived_at"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="tbu_system_parameter_view_search" model="ir.ui.view">
+        <field name="name">tbu.system.parameter.view.search</field>
+        <field name="model">tbu.system.parameter</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm tham số hệ thống">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="description"/>
+                <separator/>
+                <filter string="Nháp" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Đang hiệu lực" name="filter_active" domain="[('state', '=', 'active')]"/>
+                <filter string="Đã lưu trữ" name="filter_archived" domain="[('state', '=', 'archived')]"/>
+                <group>
+                    <filter string="Nhóm cấu hình" name="groupby_category" context="{'group_by': 'category'}"/>
+                    <filter string="Trạng thái" name="groupby_state" context="{'group_by': 'state'}"/>
+                    <filter string="Kiểu dữ liệu" name="groupby_value_type" context="{'group_by': 'value_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_system_parameter" model="ir.actions.act_window">
+        <field name="name">Tham số hệ thống</field>
+        <field name="res_model">tbu.system.parameter</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="tbu_system_parameter_view_search"/>
+    </record>
+
+</odoo>

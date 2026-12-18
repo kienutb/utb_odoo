@@ -13,7 +13,7 @@ description: Agent 1 (DB & Domain Architect) — Thiết kế ERD, Data Dictiona
   3. Data Dictionary chi tiết (tên model, tên bảng/field, kiểu dữ liệu, `ondelete`, `index`, `compute`/`store`, default).
   4. Ràng buộc dữ liệu (SQL/ORM `models.Constraint` hoặc `_sql_constraints` theo chuẩn Odoo 20) và kiểm tra logic.
   5. State machine (trạng thái, điều kiện chuyển trạng thái, ai được chuyển).
-  6. Ma trận phân quyền 6 vai trò (`ir.model.access.csv` và `ir.rule`).
+  6. Ma trận phân quyền 6 vai trò theo chuẩn Odoo 20.0 (`res.groups.privilege`, `res.groups`, `security/ir.access.csv` với header `id,name,model_id,group_id/id,operation,domain`).
   7. Danh sách kịch bản kiểm thử bắt buộc cho A4.
 - Dừng và trình đặc tả chờ người dùng/A0 phê duyệt trước khi sang Nhịp 2.
 

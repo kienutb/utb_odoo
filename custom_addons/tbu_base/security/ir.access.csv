@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_tbu_system_parameter_sys_admin,tbu.system.parameter sys_admin,tbu.system.parameter,tbu_base.group_tbu_sys_admin,crud,
+access_tbu_system_parameter_academic_office,tbu.system.parameter academic_office read active,tbu.system.parameter,tbu_base.group_tbu_academic_office,r,"[('state', '=', 'active')]"
+access_tbu_system_parameter_faculty_leader,tbu.system.parameter faculty_leader read active,tbu.system.parameter,tbu_base.group_tbu_faculty_leader,r,"[('state', '=', 'active')]"
+access_tbu_system_parameter_accountant,tbu.system.parameter accountant read active,tbu.system.parameter,tbu_base.group_tbu_accountant,r,"[('state', '=', 'active')]"

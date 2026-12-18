@@ -30,9 +30,11 @@ Script chỉ cho phép chạy trên database có tên bắt đầu bằng **`tbu
   ```
 - Log chi tiết được lưu tự động tại `docs\qa\last_run_<Module>.log`. Gate chỉ PASS khi `test count > 0` và `0 failed, 0 error(s)`.
 
-## 4. Quy trình Làm việc với 6 Agent (A0–A5)
-Mỗi module đi qua **4 nhịp** theo [implementation_plan.md](implementation_plan.md) và [AGENTS.md](AGENTS.md):
-1. **Nhịp 1 (A1):** Viết `docs/specs/<module>.md` (ERD, Data Dictionary, phân quyền) -> chờ duyệt.
-2. **Nhịp 2 (A2):** Viết `models/`, `security/`, `data/`, `controllers/` và `__manifest__.py`.
-3. **Nhịp 3 (A3 || A4 || A5):** Song song viết `views/`/`static/src/` (A3), `tests/` (A4) và khung HDSD (A5).
-4. **Nhịp 4 (A2 -> A4 -> A5 -> A0):** A2 ghép manifest/init -> A4 chạy `run_test.ps1` (`install` & `upgrade`) và xuất `docs/qa/<module>_report.md` -> A5 hoàn tất `docs/guides/` -> A0 đóng Gate trên `docs/TASKS.md`.
+## 4. Quy trình Làm việc Hybrid (Antigravity + Codex)
+Mỗi module đi qua **4 nhịp** theo [implementation_plan.md](implementation_plan.md) (v5.1) và [AGENTS.md](AGENTS.md):
+1. **Nhịp 1 (Antigravity — A1):** Viết `docs/specs/<module>.md` (ERD, Data Dictionary, `security/ir.access.csv`) -> chờ duyệt.
+2. **Nhịp 2 & 3 (Codex — A2 + A3 + Unit Test):** Code trọn gói `custom_addons/<module>/` theo spec đã duyệt và chạy thử `run_test.ps1`. *(Các cặp module độc lập `P03 || P04` và `P05 || P06` có thể chạy song song trên 2 nhánh/worktree riêng).*
+3. **Nhịp 4 (Antigravity — A4 -> A5 -> A0):** Chạy lại độc lập `run_test.ps1` (`install` & `upgrade`), kiểm tra phân quyền/IDOR/concurrency, xuất `docs/qa/<module>_report.md`, hoàn tất `docs/guides/` và đóng Gate trên `docs/TASKS.md`.
+
+## 5. Tài liệu Hướng dẫn Sử dụng (`docs/guides/`)
+- **`P01 — tbu_base`:** [Hướng dẫn phân quyền & Tham số hệ thống (`tbu_base_guide.md`)](docs/guides/tbu_base_guide.md) *(OFFICIAL — Đã nghiệm thu Gate P01)*

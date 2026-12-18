@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="param_tbu_system_timezone" model="tbu.system.parameter">
+            <field name="name">Múi giờ hệ thống TBU-UIS</field>
+            <field name="code">tbu.system.timezone</field>
+            <field name="category">general</field>
+            <field name="value_type">char</field>
+            <field name="value_raw">Asia/Ho_Chi_Minh</field>
+            <field name="version">1</field>
+            <field name="effective_from">2026-01-01</field>
+            <field name="state">active</field>
+            <field name="activated_by_id" ref="base.user_root"/>
+            <field name="description">Múi giờ chuẩn dùng chung cho hệ thống TBU-UIS (IANA timezone).</field>
+        </record>
+
+        <record id="param_tbu_portal_maintenance_mode" model="tbu.system.parameter">
+            <field name="name">Chế độ bảo trì Portal</field>
+            <field name="code">tbu.portal.maintenance_mode</field>
+            <field name="category">security</field>
+            <field name="value_type">bool</field>
+            <field name="value_raw">false</field>
+            <field name="version">1</field>
+            <field name="effective_from">2026-01-01</field>
+            <field name="state">active</field>
+            <field name="activated_by_id" ref="base.user_root"/>
+            <field name="description">Cờ kỹ thuật bật/tắt chế độ bảo trì cổng thông tin Portal (true/false).</field>
+        </record>
+
+    </data>
+</odoo>

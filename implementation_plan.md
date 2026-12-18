@@ -1,5 +1,5 @@
-# IMPLEMENTATION PLAN v5.0 — Hệ thống Thông tin Đại học (TBU-UIS) trên Odoo 20
-*(Tối ưu thực thi cho Google Antigravity + Windows Installer `D:\coding\Odoo_20` + GitHub)*
+# IMPLEMENTATION PLAN v5.1 — Hệ thống Thông tin Đại học (TBU-UIS) trên Odoo 20
+*(Kiến trúc Hybrid **Antigravity + Codex** + Windows Installer `D:\coding\Odoo_20` + GitHub)*
 
 ## 1. Môi trường & Ràng buộc Bắt buộc
 - **Lõi Odoo 20 (Chỉ đọc):** `D:\coding\Odoo_20\server\` (Python: `D:\coding\Odoo_20\python\python.exe`, PostgreSQL: `D:\coding\Odoo_20\PostgreSQL\bin\`).
@@ -24,11 +24,16 @@
 | **A4** | QA Engineer | `tests/`, `tests/load/`, `docs/qa/<module>_report.md` | Viết `TransactionCase`/`HttpCase`, chạy `scripts/run_test.ps1`, xuất Bug Report. Không sửa code nghiệp vụ. |
 | **A5** | Tech Writer | `docs/guides/`, `README.md` | Viết HDSD ngắn gọn theo vai trò sau khi tính năng đã pass test. |
 
-**Quy trình 4 nhịp cho mỗi Module:**
-1. **Nhịp 1 (Tuần tự):** `A1` viết `docs/specs/<module>.md` -> Người dùng duyệt.
-2. **Nhịp 2 (Tuần tự):** `A2` dựng `models/`, `security/`, `controllers/` và khởi tạo `__manifest__.py`.
-3. **Nhịp 3 (Song song 2–3 worker qua `/swarm` hoặc worktree):** `A3` làm UI, `A4` viết Test, `A5` phác thảo HDSD.
-4. **Nhịp 4 (Tích hợp & Gate):** `A2` cập nhật file view/test vào `__manifest__.py` -> `A4` chạy `scripts/run_test.ps1` (cài mới + upgrade) -> `A0` tổng hợp báo cáo Gate chờ duyệt.
+**Quy trình 4 nhịp Hybrid (Antigravity ↔ Codex) cho mỗi Module:**
+
+| Nhịp | Công cụ thực thi | Vai trò tham gia | Đầu việc & Giao thức Bàn giao |
+| :--- | :--- | :--- | :--- |
+| **Nhịp 1 (Spec)** | **Antigravity** | `A1` (hỗ trợ `A0`) | Tra cứu CHỈ ĐỌC lõi `server/odoo/`, viết `docs/specs/<module>.md` (ERD, fields, `models.Constraint`, `ir.access.csv`, view & test cases) -> **DỪNG chờ người dùng duyệt**. |
+| **Nhịp 2 & 3 (Build)** | **Codex** *(hoặc Antigravity khi chạy song song)* | `A2 + A3 + Unit Test A4` | Đọc `AGENTS.md`, `DECISIONS.md`, `.agents/skills/*` và `docs/specs/<module>.md` đã duyệt; code trọn gói `custom_addons/<module>/` (`models/`, `security/ir.access.csv`, `data/`, `controllers/`, `views/`, `static/src/`, `tests/`, `__manifest__.py`, `__init__.py`), chạy thử `scripts/run_test.ps1` (`install` & `upgrade`). |
+| **Nhịp 4 (QA & Gate)** | **Antigravity** | `A4 -> A5 -> A0` | **Nghiệm thu độc lập (Separation of Duties):** A4 chạy lại `scripts/run_test.ps1` (`install` & `upgrade`), kiểm tra ACL/IDOR/concurrency đa kết nối, xuất `docs/qa/<module>_report.md`. Nếu FAIL -> gửi Bug Report về **Codex** sửa (tối đa 3 vòng -> `BLOCKED`). Khi PASS -> A5 cập nhật `docs/guides/` & `README.md`, A0 đóng Gate trên `docs/TASKS.md`. |
+
+**Tùy chọn tăng tốc song song (Parallel DAG Lanes):**
+- Với các cặp module độc lập trên DAG (**`P03 tbu_curriculum` || `P04 tbu_people`** và **`P05 tbu_records` || `P06 tbu_scheduling`**), dùng 2 nhánh Git / `git worktree` riêng (`feat/<module>`): **Antigravity** làm 1 module, **Codex** làm module song song, tuyệt đối không sửa cùng 1 thư mục làm việc cùng lúc; sau khi cả 2 qua Gate riêng mới merge về `main`.
 
 ---
 
@@ -103,34 +108,49 @@ flowchart TD
 
 ---
 
-## 5. Bộ Prompt Thực thi Ngắn gọn cho Antigravity
+## 5. Bộ Prompt Thực thi Ngắn gọn (Antigravity ↔ Codex)
 
-### Prompt 1 — Khởi động G00 (Gửi đầu tiên)
+### Prompt 1 — Khởi động G00 (Antigravity)
 ```text
-Bạn là Agent 0 (PM). Đọc `implementation_plan.md` v5.0 tại `D:\coding\Odoo_20\implementation_plan.md`.
+Bạn là Agent 0 (PM). Đọc `implementation_plan.md` v5.1 tại `D:\coding\Odoo_20\implementation_plan.md`.
 Thực hiện G00 ở chế độ READ-ONLY với các thư mục lõi Odoo (`D:\coding\Odoo_20\server\`, `python\`, `PostgreSQL\`):
 1. Kiểm tra phiên bản Odoo tại `D:\coding\Odoo_20\server\odoo\release.py`, phiên bản Python tại `D:\coding\Odoo_20\python\python.exe` và dịch vụ PostgreSQL.
 2. Kiểm tra danh sách module chuẩn (`hr`, `portal`, `account`) trong `D:\coding\Odoo_20\server\odoo\addons\`.
-3. Kiểm tra cấu trúc `.agents/` mà Antigravity đang hỗ trợ discovery trên máy này.
+3. Kiểm tra cấu trúc `.agents/` mà Antigravity và Codex đang hỗ trợ discovery trên máy này.
 4. Ghi kết quả khảo sát vào `docs/DECISIONS.md` và lập danh sách task G01 trong `docs/TASKS.md`.
 Không sửa file trong các thư mục lõi Odoo (`server\`, `python\`, `PostgreSQL\`, `nssm\`, `thirdparty\`, `vcredist\`), không push Git. Báo cáo kết quả và DỪNG ở Gate G00.
 ```
 
-### Prompt 2 — Thực thi từng Module (P01 đến P09)
+### Prompt 2A — Nhịp 1: Thiết kế Đặc tả Module (Antigravity)
 ```text
-Thực hiện module [TÊN_MODULE] theo `implementation_plan.md` v5.0 và `AGENTS.md`.
-1. A0 kiểm tra dependency đã qua Gate trong `docs/TASKS.md`.
-2. A1 viết đặc tả `docs/specs/[TÊN_MODULE].md` (ERD, fields, constraints, ma trận quyền) và DỪNG chờ tôi duyệt hợp đồng trước khi code.
-3. Sau khi tôi duyệt:
-   - A2 dựng `models/`, `security/`, `controllers/` và `__manifest__.py`.
-   - Chạy song song tối đa 2-3 worker: A3 làm `views/`/`static/`, A4 viết `tests/`, A5 viết `docs/guides/`.
-   - A2 cập nhật danh sách view/test vào `__manifest__.py`.
-   - A4 chạy `.\scripts\run_test.ps1 -Module [TÊN_MODULE] -Mode install` và `-Mode upgrade`.
-4. Giới hạn tối đa 3 vòng sửa lỗi. Báo cáo số lượng test thực chạy, kết quả PASS/FAIL và dừng ở Gate.
+Bạn là A0 điều phối Nhịp 1 cho module [TÊN_MODULE] theo `implementation_plan.md` v5.1 và `docs/DECISIONS.md`.
+1. A0 kiểm tra dependency của [TÊN_MODULE] đã `DONE` trong `docs/TASKS.md`.
+2. Giao A1 tra cứu CHỈ ĐỌC `D:\coding\Odoo_20\server\odoo\`, viết đặc tả `docs/specs/[TÊN_MODULE].md` (ERD, fields, `models.Constraint`, `ir.access.csv` 6 cột, danh sách view & test cases) và xuất Handoff Prompt cho Codex.
+3. DỪNG chờ tôi duyệt đặc tả trước khi chuyển sang Codex.
+```
+
+### Prompt 2B — Nhịp 2 & 3: Triển khai Code Module (Copy-paste cho Codex)
+```text
+Đọc `AGENTS.md`, `docs/DECISIONS.md` (đặc biệt ADR-005, ADR-006, ADR-007), `.agents/skills/*` và bản đặc tả đã duyệt tại `docs/specs/[TÊN_MODULE].md`.
+Thực hiện Nhịp 2 & 3 cho module `[TÊN_MODULE]` tại `D:\coding\Odoo_20\custom_addons\[TÊN_MODULE]\`:
+1. Tạo đầy đủ `__manifest__.py`, `__init__.py`, `models/`, `security/` (`res.groups.privilege` + `ir.access.csv` 6 cột chuẩn Odoo 20.0), `data/`, `controllers/` (nếu có), `views/` (`<list>`, không dùng `attrs`/`states`), `static/` (nếu có), và `tests/`.
+2. Tuyệt đối KHÔNG sửa bất kỳ file nào ngoài `custom_addons\[TÊN_MODULE]\` (không sửa `server\`, `docs\TASKS.md`, `docs\DECISIONS.md`, `docs\specs\`, hay `config\odoo_test.conf`).
+3. Chạy kiểm thử sơ bộ trên Windows:
+   powershell -ExecutionPolicy Bypass -File "D:\coding\Odoo_20\scripts\run_test.ps1" -Module [TÊN_MODULE] -Mode install -DbName tbu_test_db
+   powershell -ExecutionPolicy Bypass -File "D:\coding\Odoo_20\scripts\run_test.ps1" -Module [TÊN_MODULE] -Mode upgrade -DbName tbu_test_db
+4. Nếu lỗi, tự sửa tối đa 3 vòng; báo cáo danh sách file đã tạo, `test count`, `0 failed, 0 error(s)` và dừng để Antigravity nghiệm thu Nhịp 4.
+```
+
+### Prompt 2C — Nhịp 4: Nghiệm thu Độc lập & Đóng Gate (Antigravity)
+```text
+Codex đã hoàn tất Nhịp 2 & 3 cho `[TÊN_MODULE]`. Hãy thực hiện Nhịp 4 theo `implementation_plan.md` v5.1:
+1. Giao A4 chạy lại độc lập `scripts\run_test.ps1` ở cả `-Mode install` và `-Mode upgrade` trên `tbu_test_db`, rà soát `.sudo()`, phân quyền 6 vai trò (`.with_user()`), chống IDOR/concurrency và xuất `docs/qa/[TÊN_MODULE]_report.md`.
+2. Nếu FAIL: xuất Bug Report chi tiết trong `docs/qa/[TÊN_MODULE]_report.md` kèm prompt sửa lỗi cho Codex (tối đa 3 vòng).
+3. Nếu PASS (`test count > 0`, `0 failed, 0 error(s)`): giao A5 cập nhật `docs/guides/` & `README.md`, A0 cập nhật `docs/TASKS.md` đóng Gate và chuẩn bị commit.
 ```
 
 ### Prompt 3 — Tiếp tục phiên làm việc (Resume)
 ```text
 Đọc `implementation_plan.md`, `docs/TASKS.md`, `docs/DECISIONS.md` và kiểm tra `git status`.
-Tóm tắt tối đa 8 dòng: Gate hiện tại, việc đã xong, blocker (nếu có) và task READY tiếp theo. Chờ tôi xác nhận trước khi thực thi.
+Tóm tắt tối đa 8 dòng: Gate hiện tại, việc đã xong, blocker (nếu có) và task READY tiếp theo (nêu rõ chạy trên Antigravity hay Codex). Chờ tôi xác nhận trước khi thực thi.
 ```
