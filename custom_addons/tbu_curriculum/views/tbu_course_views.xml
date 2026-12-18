@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_course_list" model="ir.ui.view">
+        <field name="name">tbu.course.list</field>
+        <field name="model">tbu.course</field>
+        <field name="arch" type="xml">
+            <list string="Học phần">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="english_name"/>
+                <field name="faculty_id"/>
+                <field name="department_id"/>
+                <field name="credits"/>
+                <field name="total_hours"/>
+                <field name="is_shared"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_course_form" model="ir.ui.view">
+        <field name="name">tbu.course.form</field>
+        <field name="model">tbu.course</field>
+        <field name="arch" type="xml">
+            <form string="Học phần">
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="english_name"/>
+                        <field name="faculty_id"/>
+                        <field name="department_id" domain="[('faculty_id', '=', faculty_id)]"/>
+                        <field name="credits"/>
+                        <field name="is_shared"/>
+                        <field name="active"/>
+                    </group>
+                    <group string="Phân bổ tiết">
+                        <field name="theory_hours"/>
+                        <field name="practice_hours"/>
+                        <field name="lab_hours"/>
+                        <field name="total_hours" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page name="prerequisites" string="Điều kiện học phần">
+                            <field name="prerequisite_ids">
+                                <list>
+                                    <field name="relation_type" widget="badge"/>
+                                    <field name="required_course_id"/>
+                                    <field name="min_grade_note"/>
+                                    <field name="rule_param_code"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="equivalences" string="Học phần tương đương">
+                            <field name="equivalence_ids">
+                                <list>
+                                    <field name="equivalent_course_id"/>
+                                    <field name="bidirectional"/>
+                                    <field name="effective_from"/>
+                                    <field name="effective_to"/>
+                                    <field name="note"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="description" string="Mô tả">
+                            <field name="description" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_course_search" model="ir.ui.view">
+        <field name="name">tbu.course.search</field>
+        <field name="model">tbu.course</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="english_name"/>
+                <filter name="shared" string="Học phần dùng chung" domain="[('is_shared', '=', True)]"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_faculty_id" string="Khoa" context="{'group_by': 'faculty_id'}"/>
+                    <filter name="group_department_id" string="Bộ môn" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_course" model="ir.actions.act_window">
+        <field name="name">Học phần</field>
+        <field name="res_model">tbu.course</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_course_search"/>
+    </record>
+
+    <record id="view_tbu_course_prerequisite_list" model="ir.ui.view">
+        <field name="name">tbu.course.prerequisite.list</field>
+        <field name="model">tbu.course.prerequisite</field>
+        <field name="arch" type="xml">
+            <list string="Điều kiện học phần">
+                <field name="course_id"/>
+                <field name="relation_type" widget="badge"/>
+                <field name="required_course_id"/>
+                <field name="min_grade_note"/>
+                <field name="rule_param_code"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_course_prerequisite_form" model="ir.ui.view">
+        <field name="name">tbu.course.prerequisite.form</field>
+        <field name="model">tbu.course.prerequisite</field>
+        <field name="arch" type="xml">
+            <form string="Điều kiện học phần">
+                <sheet>
+                    <group>
+                        <field name="course_id"/>
+                        <field name="relation_type"/>
+                        <field name="required_course_id" domain="[('id', '!=', course_id)]"/>
+                        <field name="min_grade_note"/>
+                        <field name="rule_param_code"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_course_prerequisite_search" model="ir.ui.view">
+        <field name="name">tbu.course.prerequisite.search</field>
+        <field name="model">tbu.course.prerequisite</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="course_id"/>
+                <field name="required_course_id"/>
+                <filter name="prerequisite" string="Tiên quyết" domain="[('relation_type', '=', 'prerequisite')]"/>
+                <filter name="previous" string="Học trước" domain="[('relation_type', '=', 'previous')]"/>
+                <filter name="corequisite" string="Song hành" domain="[('relation_type', '=', 'corequisite')]"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_relation_type" string="Loại quan hệ" context="{'group_by': 'relation_type'}"/>
+                    <filter name="group_course_id" string="Học phần" context="{'group_by': 'course_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_course_prerequisite" model="ir.actions.act_window">
+        <field name="name">Điều kiện học phần</field>
+        <field name="res_model">tbu.course.prerequisite</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_course_prerequisite_search"/>
+    </record>
+
+    <record id="view_tbu_course_equivalence_list" model="ir.ui.view">
+        <field name="name">tbu.course.equivalence.list</field>
+        <field name="model">tbu.course.equivalence</field>
+        <field name="arch" type="xml">
+            <list string="Học phần tương đương">
+                <field name="course_id"/>
+                <field name="equivalent_course_id"/>
+                <field name="bidirectional"/>
+                <field name="effective_from"/>
+                <field name="effective_to"/>
+                <field name="note"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_course_equivalence_form" model="ir.ui.view">
+        <field name="name">tbu.course.equivalence.form</field>
+        <field name="model">tbu.course.equivalence</field>
+        <field name="arch" type="xml">
+            <form string="Học phần tương đương">
+                <sheet>
+                    <group>
+                        <field name="course_id"/>
+                        <field name="equivalent_course_id" domain="[('id', '!=', course_id)]"/>
+                        <field name="bidirectional"/>
+                        <field name="effective_from"/>
+                        <field name="effective_to"/>
+                        <field name="note"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_course_equivalence_search" model="ir.ui.view">
+        <field name="name">tbu.course.equivalence.search</field>
+        <field name="model">tbu.course.equivalence</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="course_id"/>
+                <field name="equivalent_course_id"/>
+                <field name="note"/>
+                <filter name="bidirectional" string="Hai chiều" domain="[('bidirectional', '=', True)]"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_course_equivalence" model="ir.actions.act_window">
+        <field name="name">Học phần tương đương</field>
+        <field name="res_model">tbu.course.equivalence</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_course_equivalence_search"/>
+    </record>
+</odoo>

@@ -1,0 +1,19 @@
+id,name,model_id,group_id/id,operation,domain
+access_tbu_course_academic_office,tbu.course academic_office,tbu.course,tbu_base.group_tbu_academic_office,crud,
+access_tbu_course_sys_admin,tbu.course sys_admin read,tbu.course,tbu_base.group_tbu_sys_admin,r,
+access_tbu_course_faculty_leader,tbu.course faculty_leader read scoped,tbu.course,tbu_base.group_tbu_faculty_leader,r,"['|', '|', ('faculty_id', 'in', user.tbu_faculty_ids.ids), ('is_shared', '=', True), ('curriculum_line_ids.curriculum_id.faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_course_prerequisite_academic_office,tbu.course.prerequisite academic_office,tbu.course.prerequisite,tbu_base.group_tbu_academic_office,crud,
+access_tbu_course_prerequisite_sys_admin,tbu.course.prerequisite sys_admin read,tbu.course.prerequisite,tbu_base.group_tbu_sys_admin,r,
+access_tbu_course_prerequisite_faculty_leader,tbu.course.prerequisite faculty_leader read scoped,tbu.course.prerequisite,tbu_base.group_tbu_faculty_leader,r,"[('course_id', 'access', 'read'), ('required_course_id', 'access', 'read')]"
+access_tbu_course_equivalence_academic_office,tbu.course.equivalence academic_office,tbu.course.equivalence,tbu_base.group_tbu_academic_office,crud,
+access_tbu_course_equivalence_sys_admin,tbu.course.equivalence sys_admin read,tbu.course.equivalence,tbu_base.group_tbu_sys_admin,r,
+access_tbu_course_equivalence_faculty_leader,tbu.course.equivalence faculty_leader read scoped,tbu.course.equivalence,tbu_base.group_tbu_faculty_leader,r,"[('course_id', 'access', 'read'), ('equivalent_course_id', 'access', 'read')]"
+access_tbu_curriculum_academic_office,tbu.curriculum academic_office,tbu.curriculum,tbu_base.group_tbu_academic_office,crud,
+access_tbu_curriculum_sys_admin,tbu.curriculum sys_admin read,tbu.curriculum,tbu_base.group_tbu_sys_admin,r,
+access_tbu_curriculum_faculty_leader,tbu.curriculum faculty_leader read own,tbu.curriculum,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_curriculum_group_academic_office,tbu.curriculum.group academic_office,tbu.curriculum.group,tbu_base.group_tbu_academic_office,crud,
+access_tbu_curriculum_group_sys_admin,tbu.curriculum.group sys_admin read,tbu.curriculum.group,tbu_base.group_tbu_sys_admin,r,
+access_tbu_curriculum_group_faculty_leader,tbu.curriculum.group faculty_leader read own,tbu.curriculum.group,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_curriculum_line_academic_office,tbu.curriculum.line academic_office,tbu.curriculum.line,tbu_base.group_tbu_academic_office,crud,
+access_tbu_curriculum_line_sys_admin,tbu.curriculum.line sys_admin read,tbu.curriculum.line,tbu_base.group_tbu_sys_admin,r,
+access_tbu_curriculum_line_faculty_leader,tbu.curriculum.line faculty_leader read own,tbu.curriculum.line,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
