@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_tuition_charge_list" model="ir.ui.view">
+        <field name="name">tbu.tuition.charge.list</field>
+        <field name="model">tbu.tuition.charge</field>
+        <field name="arch" type="xml">
+            <list string="Công nợ học phí" create="0"
+                  decoration-info="state == 'draft'"
+                  decoration-warning="charge_type == 'drop_adjustment' or state == 'adjusted'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="charge_key"/>
+                <field name="charge_type" optional="show"/>
+                <field name="student_code"/>
+                <field name="student_name"/>
+                <field name="semester_code"/>
+                <field name="course_code"/>
+                <field name="credits_snapshot"/>
+                <field name="gross_amount"/>
+                <field name="discount_amount"/>
+                <field name="net_amount"/>
+                <field name="signed_net_amount" sum="Tổng công nợ ròng"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="invoice_number"/>
+                <field name="invoice_state" widget="badge" optional="show"
+                       decoration-info="invoice_state == 'draft'"
+                       decoration-success="invoice_state == 'posted'"
+                       decoration-muted="invoice_state == 'cancel'"/>
+                <field name="payment_state" widget="badge" optional="show"
+                       decoration-success="payment_state in ('paid', 'in_payment', 'reversed')"
+                       decoration-warning="payment_state == 'partial'"
+                       decoration-danger="payment_state in ('not_paid', 'blocked')"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'invoiced'"
+                       decoration-warning="state == 'adjusted'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_tuition_charge_form" model="ir.ui.view">
+        <field name="name">tbu.tuition.charge.form</field>
+        <field name="model">tbu.tuition.charge</field>
+        <field name="arch" type="xml">
+            <form string="Chi tiết Công nợ Học phí" create="0" edit="0">
+                <header>
+                    <button name="action_open_invoice" type="object" string="Mở chứng từ kế toán"
+                            class="btn-primary"
+                            invisible="not invoice_id"
+                            groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,invoiced,adjusted,cancelled"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Định danh Công nợ &amp; Sinh viên">
+                            <field name="charge_key"/>
+                            <field name="charge_type"/>
+                            <field name="student_id"
+                                   groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_student"/>
+                            <field name="student_code"/>
+                            <field name="student_name"/>
+                            <field name="semester_id"
+                                   groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin"/>
+                            <field name="semester_code"/>
+                            <field name="semester_name"/>
+                            <field name="enrollment_id"
+                                   groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_student"/>
+                            <field name="origin_charge_id"
+                                   invisible="charge_type != 'drop_adjustment'"
+                                   groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_student"/>
+                        </group>
+                        <group string="Học phần, Biểu giá &amp; Chứng từ">
+                            <field name="course_code"/>
+                            <field name="course_name"/>
+                            <field name="section_code"/>
+                            <field name="enrollment_type_snapshot"/>
+                            <field name="fee_schedule_id"
+                                   groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin"/>
+                            <field name="fee_schedule_code"/>
+                            <field name="exemption_id"
+                                   groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin"/>
+                            <field name="exemption_code"/>
+                            <field name="billing_batch_id"
+                                   groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin"/>
+                            <field name="invoice_id"
+                                   groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_student"/>
+                            <field name="invoice_line_id"
+                                   groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_student"/>
+                            <field name="invoice_number"/>
+                            <field name="invoice_state"/>
+                            <field name="payment_state"/>
+                        </group>
+                    </group>
+                    <group string="Chi tiết Tính học phí">
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id"/>
+                            <field name="credits_snapshot"/>
+                            <field name="unit_price"/>
+                            <field name="multiplier"/>
+                        </group>
+                        <group>
+                            <field name="gross_amount"/>
+                            <field name="discount_amount"/>
+                            <field name="net_amount"/>
+                            <field name="signed_net_amount"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_tuition_charge_search" model="ir.ui.view">
+        <field name="name">tbu.tuition.charge.search</field>
+        <field name="model">tbu.tuition.charge</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="charge_key"/>
+                <field name="student_code"/>
+                <field name="student_name"/>
+                <field name="semester_code"/>
+                <field name="course_code"/>
+                <field name="course_name"/>
+                <field name="section_code"/>
+                <field name="invoice_number"/>
+                <filter name="type_tuition" string="Học phí đăng ký" domain="[('charge_type', '=', 'tuition')]"/>
+                <filter name="type_drop" string="Điều chỉnh rút/đổi lớp" domain="[('charge_type', '=', 'drop_adjustment')]"/>
+                <separator/>
+                <filter name="state_draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="state_invoiced" string="Đã lập hóa đơn" domain="[('state', '=', 'invoiced')]"/>
+                <filter name="state_adjusted" string="Đã điều chỉnh" domain="[('state', '=', 'adjusted')]"/>
+                <filter name="state_cancelled" string="Đã hủy" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="inv_draft" string="Hóa đơn nháp" domain="[('invoice_state', '=', 'draft')]"/>
+                <filter name="inv_posted" string="Hóa đơn đã vào sổ" domain="[('invoice_state', '=', 'posted')]"/>
+                <separator/>
+                <filter name="pay_not_paid" string="Chưa thanh toán" domain="[('payment_state', '=', 'not_paid')]"/>
+                <filter name="pay_partial" string="Thanh toán một phần" domain="[('payment_state', '=', 'partial')]"/>
+                <filter name="pay_paid" string="Đã thanh toán" domain="[('payment_state', '=', 'paid')]"/>
+                <group>
+                    <filter name="group_semester_id" string="Học kỳ" context="{'group_by': 'semester_id'}"
+                            groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin"/>
+                    <filter name="group_student_id" string="Sinh viên" context="{'group_by': 'student_id'}"
+                            groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_student"/>
+                    <filter name="group_charge_type" string="Loại công nợ" context="{'group_by': 'charge_type'}"/>
+                    <filter name="group_state" string="Trạng thái công nợ" context="{'group_by': 'state'}"/>
+                    <filter name="group_invoice_state" string="Trạng thái hóa đơn" context="{'group_by': 'invoice_state'}"/>
+                    <filter name="group_payment_state" string="Trạng thái thanh toán" context="{'group_by': 'payment_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_tuition_charge" model="ir.actions.act_window">
+        <field name="name">Công nợ học phí</field>
+        <field name="res_model">tbu.tuition.charge</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_tuition_charge_search"/>
+    </record>
+</odoo>

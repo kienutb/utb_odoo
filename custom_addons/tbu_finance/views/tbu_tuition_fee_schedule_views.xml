@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_tuition_fee_schedule_list" model="ir.ui.view">
+        <field name="name">tbu.tuition.fee.schedule.list</field>
+        <field name="model">tbu.tuition.fee.schedule</field>
+        <field name="arch" type="xml">
+            <list string="Biểu giá tín chỉ">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="unit_price_per_credit"/>
+                <field name="currency_id" optional="hide"/>
+                <field name="retake_multiplier"/>
+                <field name="improvement_multiplier"/>
+                <field name="effective_from_date"/>
+                <field name="effective_to_date"/>
+                <field name="semester_id" optional="show"/>
+                <field name="degree_level" optional="show"/>
+                <field name="training_type" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'active'"
+                       decoration-muted="state == 'archived'"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_tuition_fee_schedule_form" model="ir.ui.view">
+        <field name="name">tbu.tuition.fee.schedule.form</field>
+        <field name="model">tbu.tuition.fee.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Biểu giá tín chỉ phiên bản hóa">
+                <header>
+                    <button name="action_activate" type="object" string="Kích hoạt biểu giá"
+                            class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="tbu_base.group_tbu_accountant"/>
+                    <button name="action_archive_schedule" type="object" string="Lưu trữ biểu giá"
+                            invisible="state != 'active'"
+                            groups="tbu_base.group_tbu_accountant"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,archived"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_charges" type="object"
+                                class="oe_stat_button" icon="fa-list-alt"
+                                invisible="charge_count == 0">
+                            <field name="charge_count" widget="statinfo" string="Công nợ"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Đang hiệu lực" bg_color="text-bg-success"
+                            invisible="state != 'active'"/>
+                    <widget name="web_ribbon" title="Đã lưu trữ" bg_color="text-bg-secondary"
+                            invisible="state != 'archived'"/>
+                    <group>
+                        <group string="Thông tin chung &amp; Hiệu lực">
+                            <field name="code" readonly="state != 'draft'"/>
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="company_id" readonly="state != 'draft'"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" readonly="state != 'draft'"/>
+                            <field name="effective_from_date" readonly="state != 'draft'"/>
+                            <field name="effective_to_date" readonly="state == 'archived'"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Đơn giá, Hệ số &amp; Kế toán">
+                            <field name="unit_price_per_credit" readonly="state != 'draft'"/>
+                            <field name="retake_multiplier" readonly="state != 'draft'"/>
+                            <field name="improvement_multiplier" readonly="state != 'draft'"/>
+                            <field name="journal_id" readonly="state == 'archived'"
+                                   options="{'no_create': True}"/>
+                            <field name="income_account_id" readonly="state == 'archived'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group string="Phạm vi áp dụng (Để trống = Áp dụng chung)">
+                        <group>
+                            <field name="semester_id" readonly="state != 'draft'"/>
+                            <field name="cohort_ids" widget="many2many_tags"
+                                   readonly="state != 'draft'"/>
+                            <field name="major_ids" widget="many2many_tags"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="degree_level" readonly="state != 'draft'"/>
+                            <field name="training_type" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Ghi chú &amp; Căn cứ ban hành">
+                        <field name="note" nolabel="1" colspan="2" readonly="state == 'archived'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_tuition_fee_schedule_search" model="ir.ui.view">
+        <field name="name">tbu.tuition.fee.schedule.search</field>
+        <field name="model">tbu.tuition.fee.schedule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="semester_id"/>
+                <field name="cohort_ids"/>
+                <field name="major_ids"/>
+                <filter name="state_active" string="Đang hiệu lực" domain="[('state', '=', 'active')]"/>
+                <filter name="state_draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="state_archived" string="Đã lưu trữ" domain="[('state', '=', 'archived')]"/>
+                <separator/>
+                <filter name="inactive" string="Ngừng sử dụng" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                    <filter name="group_training_type" string="Hình thức đào tạo" context="{'group_by': 'training_type'}"/>
+                    <filter name="group_degree_level" string="Trình độ đào tạo" context="{'group_by': 'degree_level'}"/>
+                    <filter name="group_semester_id" string="Học kỳ" context="{'group_by': 'semester_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_tuition_fee_schedule" model="ir.actions.act_window">
+        <field name="name">Biểu giá tín chỉ</field>
+        <field name="res_model">tbu.tuition.fee.schedule</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_tuition_fee_schedule_search"/>
+    </record>
+</odoo>

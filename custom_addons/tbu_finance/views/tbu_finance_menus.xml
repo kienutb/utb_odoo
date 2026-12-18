@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tbu_finance_root"
+              name="Tài chính &amp; Học phí"
+              parent="tbu_base.menu_tbu_root"
+              sequence="85"
+              groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_accountant"/>
+    <menuitem id="menu_tbu_tuition_billing_batch"
+              name="Đợt tính học phí"
+              parent="menu_tbu_finance_root"
+              action="action_tbu_tuition_billing_batch"
+              sequence="10"/>
+    <menuitem id="menu_tbu_tuition_charge"
+              name="Công nợ học phí"
+              parent="menu_tbu_finance_root"
+              action="action_tbu_tuition_charge"
+              sequence="20"/>
+    <menuitem id="menu_tbu_finance_invoices"
+              name="Hóa đơn học phí"
+              parent="menu_tbu_finance_root"
+              action="action_tbu_finance_invoices"
+              sequence="30"
+              groups="tbu_base.group_tbu_accountant"/>
+    <menuitem id="menu_tbu_finance_credit_notes"
+              name="Phiếu ghi có điều chỉnh"
+              parent="menu_tbu_finance_root"
+              action="action_tbu_finance_credit_notes"
+              sequence="35"
+              groups="tbu_base.group_tbu_accountant"/>
+    <menuitem id="menu_tbu_tuition_exemption"
+              name="Miễn giảm học phí"
+              parent="menu_tbu_finance_root"
+              action="action_tbu_tuition_exemption"
+              sequence="40"/>
+    <menuitem id="menu_tbu_tuition_fee_schedule"
+              name="Biểu giá tín chỉ"
+              parent="menu_tbu_finance_root"
+              action="action_tbu_tuition_fee_schedule"
+              sequence="50"/>
+</odoo>

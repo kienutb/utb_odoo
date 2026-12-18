@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_tuition_billing_batch_list" model="ir.ui.view">
+        <field name="name">tbu.tuition.billing.batch.list</field>
+        <field name="model">tbu.tuition.billing.batch</field>
+        <field name="arch" type="xml">
+            <list string="Đợt tính học phí">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="semester_id"/>
+                <field name="journal_id" optional="show"/>
+                <field name="invoice_date"/>
+                <field name="due_date"/>
+                <field name="charge_count" optional="show"/>
+                <field name="invoice_count" optional="show"/>
+                <field name="credit_note_count" optional="show"/>
+                <field name="total_gross_amount" optional="show"/>
+                <field name="total_discount_amount" optional="show"/>
+                <field name="total_net_amount" sum="Tổng công nợ ròng"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'generated'"
+                       decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_tuition_billing_batch_form" model="ir.ui.view">
+        <field name="name">tbu.tuition.billing.batch.form</field>
+        <field name="model">tbu.tuition.billing.batch</field>
+        <field name="arch" type="xml">
+            <form string="Đợt tính học phí &amp; Sinh hóa đơn">
+                <header>
+                    <button name="action_generate_charges_and_invoices" type="object"
+                            string="Sinh công nợ &amp; Hóa đơn"
+                            class="btn-primary"
+                            invisible="state == 'done'"
+                            groups="tbu_base.group_tbu_accountant"/>
+                    <button name="action_done" type="object"
+                            string="Chốt đợt tính học phí"
+                            class="btn-secondary"
+                            invisible="state != 'generated'"
+                            groups="tbu_base.group_tbu_accountant"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,generated,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_charges" type="object"
+                                class="oe_stat_button" icon="fa-list-alt"
+                                invisible="charge_count == 0">
+                            <field name="charge_count" widget="statinfo" string="Công nợ"/>
+                        </button>
+                        <button name="action_view_invoices" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="invoice_count == 0"
+                                groups="tbu_base.group_tbu_accountant">
+                            <field name="invoice_count" widget="statinfo" string="Hóa đơn"/>
+                        </button>
+                        <button name="action_view_credit_notes" type="object"
+                                class="oe_stat_button" icon="fa-undo"
+                                invisible="credit_note_count == 0"
+                                groups="tbu_base.group_tbu_accountant">
+                            <field name="credit_note_count" widget="statinfo" string="Phiếu ghi có"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Đã chốt đợt" bg_color="text-bg-success"
+                            invisible="state != 'done'"/>
+                    <group>
+                        <group string="Thông tin đợt tính học phí">
+                            <field name="code" readonly="state == 'done'"/>
+                            <field name="name" readonly="state == 'done'"/>
+                            <field name="semester_id" readonly="state != 'draft'"/>
+                            <field name="company_id" readonly="state != 'draft'"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" readonly="1"/>
+                            <field name="invoice_date" readonly="state == 'done'"/>
+                            <field name="due_date" readonly="state == 'done'"/>
+                        </group>
+                        <group string="Cấu hình Kế toán &amp; Tổng hợp">
+                            <field name="journal_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="income_account_id" readonly="state == 'done'"
+                                   options="{'no_create': True}"/>
+                            <field name="total_gross_amount"/>
+                            <field name="total_discount_amount"/>
+                            <field name="total_net_amount"/>
+                            <field name="generated_at" invisible="not generated_at"/>
+                            <field name="generated_by_id" invisible="not generated_by_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="charges" string="Công nợ học phí">
+                            <field name="charge_ids" readonly="1">
+                                <list decoration-info="state == 'draft'"
+                                      decoration-warning="charge_type == 'drop_adjustment' or state == 'adjusted'"
+                                      decoration-muted="state == 'cancelled'">
+                                    <field name="charge_key"/>
+                                    <field name="charge_type"/>
+                                    <field name="student_code"/>
+                                    <field name="student_name"/>
+                                    <field name="course_code"/>
+                                    <field name="credits_snapshot"/>
+                                    <field name="gross_amount"/>
+                                    <field name="discount_amount"/>
+                                    <field name="net_amount"/>
+                                    <field name="signed_net_amount" sum="Tổng công nợ ròng"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="invoice_number"/>
+                                    <field name="invoice_state" widget="badge"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="invoices" string="Hóa đơn &amp; Phiếu ghi có"
+                              groups="tbu_base.group_tbu_accountant">
+                            <field name="invoice_ids" readonly="1">
+                                <list decoration-info="state == 'draft'"
+                                      decoration-muted="state == 'cancel'">
+                                    <field name="name"/>
+                                    <field name="move_type"/>
+                                    <field name="partner_id"/>
+                                    <field name="invoice_date"/>
+                                    <field name="invoice_date_due"/>
+                                    <field name="amount_total_signed" sum="Tổng cộng"/>
+                                    <field name="amount_residual_signed" sum="Còn nợ"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="payment_state" widget="badge"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="notes" string="Ghi chú">
+                            <field name="note" nolabel="1" readonly="state == 'done'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_tuition_billing_batch_search" model="ir.ui.view">
+        <field name="name">tbu.tuition.billing.batch.search</field>
+        <field name="model">tbu.tuition.billing.batch</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="semester_id"/>
+                <field name="journal_id"/>
+                <filter name="state_draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="state_generated" string="Đã sinh công nợ &amp; hóa đơn" domain="[('state', '=', 'generated')]"/>
+                <filter name="state_done" string="Đã chốt đợt" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter name="group_semester_id" string="Học kỳ" context="{'group_by': 'semester_id'}"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                    <filter name="group_invoice_date" string="Ngày lập hóa đơn" context="{'group_by': 'invoice_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_tuition_billing_batch" model="ir.actions.act_window">
+        <field name="name">Đợt tính học phí</field>
+        <field name="res_model">tbu.tuition.billing.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_tuition_billing_batch_search"/>
+    </record>
+</odoo>

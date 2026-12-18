@@ -56,3 +56,4 @@ Mỗi module đi qua **4 nhịp** theo [implementation_plan.md](implementation_p
 - **`P07a — tbu_portal`:** [Hướng dẫn Shell Cổng Sinh viên & Giảng viên TBU-UIS (`tbu_portal_guide.md`)](docs/guides/tbu_portal_guide.md) *(PASS Gate P07a — [Báo cáo QA](docs/qa/tbu_portal_report.md))*
 - **`P07b — tbu_enrollment`:** [Hướng dẫn Đăng ký Tín chỉ, Rút/Đổi lớp & TKB Portal (`tbu_enrollment_guide.md`)](docs/guides/tbu_enrollment_guide.md) *(PASS Gate R1 — [Báo cáo QA](docs/qa/tbu_enrollment_report.md))*
 - **`P08 — tbu_grading`:** [Hướng dẫn Quản lý Điểm, GPA/CPA, Cảnh báo Học vụ, Bảng điểm PDF/XLSX & Portal Điểm (`tbu_grading_guide.md`)](docs/guides/tbu_grading_guide.md) *(PASS Gate R2 — [Báo cáo QA](docs/qa/tbu_grading_report.md))*
+- **`P09 — tbu_finance`:** [Hướng dẫn Biểu giá Tín chỉ, Miễn giảm, Sinh hóa đơn & Portal Công nợ (`tbu_finance_guide.md`)](docs/guides/tbu_finance_guide.md) *(PASS Gate R3)*

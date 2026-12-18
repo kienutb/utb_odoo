@@ -1,0 +1,22 @@
+{
+    'name': 'TBU-UIS Finance & Tuition Billing',
+    'version': '20.0.1.0.0',
+    'summary': 'Biểu giá tín chỉ phiên bản hóa, miễn giảm học phí, sinh hóa đơn công nợ và cổng thanh toán sinh viên TBU-UIS',
+    'category': 'Education',
+    'author': 'TBU-UIS Team',
+    'license': 'LGPL-3',
+    'depends': ['tbu_enrollment', 'account'],
+    'data': [
+        'security/tbu_finance_security.xml',
+        'security/ir.access.csv',
+        'views/tbu_tuition_fee_schedule_views.xml',
+        'views/tbu_tuition_exemption_views.xml',
+        'views/tbu_tuition_charge_views.xml',
+        'views/tbu_tuition_billing_batch_views.xml',
+        'views/account_move_views.xml',
+        'views/tbu_finance_menus.xml',
+        'views/tbu_finance_portal_templates.xml',
+    ],
+    'application': False,
+    'installable': True,
+}

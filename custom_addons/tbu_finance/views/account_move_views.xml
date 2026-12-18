@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_inherit_tbu_finance" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.tbu.finance</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="before">
+                <group name="tbu_finance_trace_group"
+                       string="Thông tin Truy vết TBU-UIS"
+                       invisible="not tbu_student_id"
+                       groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_student">
+                    <group>
+                        <field name="tbu_student_id" readonly="1"/>
+                        <field name="tbu_semester_id" readonly="1"
+                               groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin"/>
+                    </group>
+                    <group>
+                        <field name="tbu_billing_batch_id" readonly="1"
+                               groups="tbu_base.group_tbu_accountant,tbu_base.group_tbu_sys_admin"/>
+                        <field name="tbu_semester_code" invisible="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_tbu_finance_invoices" model="ir.actions.act_window">
+        <field name="name">Hóa đơn học phí</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="account.view_out_invoice_tree"/>
+        <field name="search_view_id" ref="account.view_account_invoice_filter"/>
+        <field name="domain">[('move_type', '=', 'out_invoice'), ('tbu_student_id', '!=', False)]</field>
+        <field name="context">{'default_move_type': 'out_invoice', 'create': False}</field>
+    </record>
+
+    <record id="action_tbu_finance_credit_notes" model="ir.actions.act_window">
+        <field name="name">Phiếu ghi có điều chỉnh</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="account.view_out_credit_note_tree"/>
+        <field name="search_view_id" ref="account.view_account_invoice_filter"/>
+        <field name="domain">[('move_type', '=', 'out_refund'), ('tbu_student_id', '!=', False)]</field>
+        <field name="context">{'default_move_type': 'out_refund', 'create': False}</field>
+    </record>
+</odoo>

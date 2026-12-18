@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_breadcrumbs_tbu_finance" inherit_id="portal.portal_breadcrumbs"
+              name="Điều hướng Học phí &amp; Công nợ TBU-UIS">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'tbu_student_finance'" class="breadcrumb-item">
+                <a href="/my/tbu/student">Cổng Sinh viên</a>
+            </li>
+            <li t-if="page_name == 'tbu_student_finance'" class="breadcrumb-item active" aria-current="page">
+                Học phí &amp; Công nợ
+            </li>
+            <li t-if="page_name == 'tbu_student_finance_invoice'" class="breadcrumb-item">
+                <a href="/my/tbu/student">Cổng Sinh viên</a>
+            </li>
+            <li t-if="page_name == 'tbu_student_finance_invoice'" class="breadcrumb-item">
+                <a href="/my/tbu/student/finance">Học phí &amp; Công nợ</a>
+            </li>
+            <li t-if="page_name == 'tbu_student_finance_invoice'" class="breadcrumb-item active" aria-current="page">
+                Chi tiết hóa đơn
+            </li>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_shell_finance" inherit_id="tbu_portal.portal_tbu_shell"
+              name="Menu Học phí &amp; Công nợ TBU-UIS">
+        <xpath expr="//li[@id='tbu_portal_student_sidebar_links']" position="inside">
+            <a t-attf-class="nav-link #{'active' if tbu_portal_active_nav == 'finance' else ''}"
+               t-att-aria-current="'page' if tbu_portal_active_nav == 'finance' else None"
+               href="/my/tbu/student/finance">Học phí &amp; Công nợ</a>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_student_dashboard_finance" inherit_id="tbu_portal.portal_tbu_student_dashboard"
+              name="Thẻ tổng quan Học phí &amp; Công nợ Sinh viên">
+        <xpath expr="//div[@id='tbu_portal_student_cards']" position="inside">
+            <div class="col-12 col-md-6">
+                <a id="tbu_portal_student_card_finance" href="/my/tbu/student/finance"
+                   class="card shadow-sm border-0 h-100 text-decoration-none">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="h5 mb-0">Học phí &amp; Công nợ</span>
+                            <span t-attf-class="badge #{'text-bg-danger' if (finance_total_due or 0.0) &gt; 0 else 'text-bg-success'}">
+                                Còn nợ:
+                                <t t-out="finance_total_due or 0.0"
+                                   t-options="{'widget': 'monetary', 'display_currency': finance_currency}"/>
+                            </span>
+                        </div>
+                        <p class="text-body-secondary mb-1">
+                            Đã phát hành <strong t-out="finance_invoice_count or 0"/> hóa đơn / phiếu ghi có.
+                        </p>
+                        <div class="small text-body-secondary">
+                            Tổng công nợ ròng:
+                            <strong t-out="finance_total_net or 0.0"
+                                    t-options="{'widget': 'monetary', 'display_currency': finance_currency}"/>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_student_finance" name="Cổng Học phí &amp; Công nợ Sinh viên">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="h3 mb-0">Học phí &amp; Công nợ</h1>
+                <form action="/my/tbu/student/finance" method="get" class="d-flex align-items-center gap-2">
+                    <select name="semester_code" class="form-select form-select-sm" aria-label="Lọc theo học kỳ">
+                        <option value="">Tất cả học kỳ</option>
+                        <t t-foreach="semester_options" t-as="opt">
+                            <option t-att-value="opt['code']"
+                                    t-att-selected="'selected' if opt['code'] == selected_semester_code else None">
+                                <t t-out="opt['code']"/> - <t t-out="opt['name']"/>
+                            </option>
+                        </t>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Lọc</button>
+                </form>
+            </div>
+
+            <section class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <div class="small text-body-secondary">Tổng học phí đã phát hành</div>
+                            <div class="h5 mb-0"
+                                 t-out="finance_filtered_billed or 0.0"
+                                 t-options="{'widget': 'monetary', 'display_currency': finance_filtered_currency}"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <div class="small text-body-secondary">Điều chỉnh / Ghi có</div>
+                            <div class="h5 mb-0 text-info"
+                                 t-out="finance_filtered_credit or 0.0"
+                                 t-options="{'widget': 'monetary', 'display_currency': finance_filtered_currency}"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <div class="small text-body-secondary">Đã thanh toán</div>
+                            <div class="h5 mb-0 text-success"
+                                 t-out="finance_filtered_paid or 0.0"
+                                 t-options="{'widget': 'monetary', 'display_currency': finance_filtered_currency}"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <div class="small text-body-secondary">Còn phải nộp</div>
+                            <div t-attf-class="h5 mb-0 #{'text-danger' if (finance_filtered_due or 0.0) &gt; 0 else 'text-success'}"
+                                 t-out="finance_filtered_due or 0.0"
+                                 t-options="{'widget': 'monetary', 'display_currency': finance_filtered_currency}"/>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">
+                        Hóa đơn &amp; Phiếu ghi có đã phát hành (<t t-out="finance_filtered_count or 0"/>)
+                    </h2>
+                    <t t-if="not moves">
+                        <p class="text-body-secondary mb-0">Chưa có hóa đơn học phí hoặc phiếu ghi có nào được phát hành.</p>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Số chứng từ</th>
+                                    <th>Loại</th>
+                                    <th>Học kỳ</th>
+                                    <th>Ngày lập</th>
+                                    <th>Hạn thanh toán</th>
+                                    <th class="text-end">Tổng tiền</th>
+                                    <th class="text-end">Còn nợ</th>
+                                    <th>Thanh toán</th>
+                                    <th>Chi tiết</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="moves" t-as="move">
+                                    <td class="fw-semibold">
+                                        <a t-attf-href="/my/tbu/student/finance/invoice/#{move.id}"
+                                           class="text-decoration-none" t-out="move.name"/>
+                                    </td>
+                                    <td>
+                                        <span t-if="move.move_type == 'out_invoice'" class="badge text-bg-primary">Hóa đơn học phí</span>
+                                        <span t-else="" class="badge text-bg-info">Phiếu ghi có điều chỉnh</span>
+                                    </td>
+                                    <td t-out="move.tbu_semester_code or '-'"/>
+                                    <td t-out="move.invoice_date" t-options="{'widget': 'date'}"/>
+                                    <td t-out="move.invoice_date_due" t-options="{'widget': 'date'}"/>
+                                    <td class="text-end fw-semibold">
+                                        <span t-out="move.amount_total or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': move.currency_id}"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="move.amount_residual or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': move.currency_id}"/>
+                                    </td>
+                                    <td>
+                                        <span t-attf-class="badge #{'text-bg-success' if move.payment_state in ('paid', 'reversed') else ('text-bg-warning' if move.payment_state in ('in_payment', 'partial') else ('text-bg-danger' if move.payment_state in ('not_paid', 'blocked') else 'text-bg-secondary'))}"
+                                              t-out="payment_state_labels.get(move.payment_state, move.payment_state)"/>
+                                    </td>
+                                    <td>
+                                        <a t-attf-href="/my/tbu/student/finance/invoice/#{move.id}"
+                                           class="btn btn-sm btn-outline-primary">Xem</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Chi tiết công nợ học phần (<t t-out="len(charges)"/>)</h2>
+                    <t t-if="not charges">
+                        <p class="text-body-secondary mb-0">Chưa có chi tiết công nợ học phần đã phát hành hóa đơn.</p>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Học kỳ</th>
+                                    <th>Học phần</th>
+                                    <th>Lớp HP</th>
+                                    <th class="text-end">TC</th>
+                                    <th>Loại</th>
+                                    <th class="text-end">Học phí gốc</th>
+                                    <th class="text-end">Miễn giảm</th>
+                                    <th class="text-end">Giá trị ròng</th>
+                                    <th>Chứng từ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="charges" t-as="c">
+                                    <td t-out="c.semester_code"/>
+                                    <td>
+                                        <span class="fw-semibold" t-out="c.course_code"/> -
+                                        <span t-out="c.course_name"/>
+                                    </td>
+                                    <td t-out="c.section_code"/>
+                                    <td class="text-end" t-out="'%g' % (c.credits_snapshot or 0.0)"/>
+                                    <td>
+                                        <span t-attf-class="badge #{'text-bg-light border' if c.charge_type == 'tuition' else 'text-bg-info'}"
+                                              t-out="charge_type_labels.get(c.charge_type, c.charge_type)"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="c.gross_amount or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': c.currency_id}"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="c.discount_amount or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': c.currency_id}"/>
+                                    </td>
+                                    <td class="text-end fw-semibold">
+                                        <span t-out="c.signed_net_amount or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': c.currency_id}"/>
+                                    </td>
+                                    <td>
+                                        <a t-if="c.invoice_id"
+                                           t-attf-href="/my/tbu/student/finance/invoice/#{c.invoice_id.id}"
+                                           class="text-decoration-none"
+                                           t-out="c.invoice_number or c.invoice_id.name"/>
+                                        <span t-else="" t-out="c.invoice_number or '-'"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="portal_tbu_student_finance_invoice_detail" name="Chi tiết Hóa đơn Học phí Sinh viên">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <t t-if="move.move_type == 'out_invoice'">Hóa đơn học phí </t>
+                        <t t-else="">Phiếu ghi có điều chỉnh </t>
+                        <span t-out="move.name"/>
+                    </h1>
+                    <div class="text-body-secondary small">
+                        Học kỳ: <strong t-out="move.tbu_semester_name or move.tbu_semester_code or '-'"/>
+                        <span class="mx-2">|</span>
+                        Trạng thái thanh toán:
+                        <span t-attf-class="badge #{'text-bg-success' if move.payment_state in ('paid', 'reversed') else ('text-bg-warning' if move.payment_state in ('in_payment', 'partial') else ('text-bg-danger' if move.payment_state in ('not_paid', 'blocked') else 'text-bg-secondary'))}"
+                              t-out="payment_state_labels.get(move.payment_state, move.payment_state)"/>
+                    </div>
+                </div>
+                <a href="/my/tbu/student/finance" class="btn btn-outline-secondary btn-sm">Quay lại danh sách</a>
+            </div>
+
+            <section class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <div class="small text-body-secondary">Ngày lập</div>
+                            <div class="fw-semibold" t-out="move.invoice_date" t-options="{'widget': 'date'}"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="small text-body-secondary">Hạn thanh toán</div>
+                            <div class="fw-semibold" t-out="move.invoice_date_due" t-options="{'widget': 'date'}"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="small text-body-secondary">Tổng tiền</div>
+                            <div class="h5 mb-0"
+                                 t-out="move.amount_total or 0.0"
+                                 t-options="{'widget': 'monetary', 'display_currency': move.currency_id}"/>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="small text-body-secondary">Còn phải nộp</div>
+                            <div t-attf-class="h5 mb-0 #{'text-danger' if (move.amount_residual or 0.0) &gt; 0 else 'text-success'}"
+                                 t-out="move.amount_residual or 0.0"
+                                 t-options="{'widget': 'monetary', 'display_currency': move.currency_id}"/>
+                        </div>
+                    </div>
+                    <div t-if="move.invoice_origin or move.ref" class="small text-body-secondary mt-3">
+                        <t t-if="move.invoice_origin">
+                            Chứng từ nguồn: <strong t-out="move.invoice_origin"/>
+                        </t>
+                        <t t-if="move.invoice_origin and move.ref">
+                            <span class="mx-2">|</span>
+                        </t>
+                        <t t-if="move.ref">
+                            Tham chiếu: <strong t-out="move.ref"/>
+                        </t>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Nội dung chứng từ (<t t-out="len(invoice_lines)"/>)</h2>
+                    <t t-if="not invoice_lines">
+                        <p class="text-body-secondary mb-0">Không có dòng chi tiết trên chứng từ.</p>
+                    </t>
+                    <div t-else="" class="table-responsive">
+                        <table class="table table-hover align-middle mb-3">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Diễn giải</th>
+                                    <th class="text-end">SL</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="invoice_lines" t-as="line">
+                                    <td t-out="line_index + 1"/>
+                                    <td t-out="line.name"/>
+                                    <td class="text-end" t-out="'%g' % (line.quantity or 0.0)"/>
+                                    <td class="text-end">
+                                        <span t-out="line.price_unit or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': move.currency_id}"/>
+                                    </td>
+                                    <td class="text-end fw-semibold">
+                                        <span t-out="line.price_subtotal or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': move.currency_id}"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="d-flex flex-column align-items-end gap-1">
+                            <div>
+                                <span class="text-body-secondary me-2">Tổng cộng:</span>
+                                <strong t-out="move.amount_total or 0.0"
+                                        t-options="{'widget': 'monetary', 'display_currency': move.currency_id}"/>
+                            </div>
+                            <div>
+                                <span class="text-body-secondary me-2">Đã thanh toán / bù trừ:</span>
+                                <strong t-out="(move.amount_total or 0.0) - (move.amount_residual or 0.0)"
+                                        t-options="{'widget': 'monetary', 'display_currency': move.currency_id}"/>
+                            </div>
+                            <div>
+                                <span class="text-body-secondary me-2">Còn lại:</span>
+                                <strong t-out="move.amount_residual or 0.0"
+                                        t-options="{'widget': 'monetary', 'display_currency': move.currency_id}"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section t-if="charges" class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Bảng kê công nợ học phần (<t t-out="len(charges)"/>)</h2>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã công nợ</th>
+                                    <th>Học phần</th>
+                                    <th>Lớp HP</th>
+                                    <th class="text-end">TC</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">Hệ số</th>
+                                    <th class="text-end">Học phí gốc</th>
+                                    <th class="text-end">Miễn giảm</th>
+                                    <th class="text-end">Thực thu / hoàn</th>
+                                    <th>Loại</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="charges" t-as="c">
+                                    <td class="small" t-out="c.charge_key"/>
+                                    <td>
+                                        <span class="fw-semibold" t-out="c.course_code"/> -
+                                        <span t-out="c.course_name"/>
+                                    </td>
+                                    <td t-out="c.section_code"/>
+                                    <td class="text-end" t-out="'%g' % (c.credits_snapshot or 0.0)"/>
+                                    <td class="text-end">
+                                        <span t-out="c.unit_price or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': c.currency_id}"/>
+                                    </td>
+                                    <td class="text-end" t-out="'%g' % (c.multiplier or 1.0)"/>
+                                    <td class="text-end">
+                                        <span t-out="c.gross_amount or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': c.currency_id}"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="c.discount_amount or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': c.currency_id}"/>
+                                    </td>
+                                    <td class="text-end fw-semibold">
+                                        <span t-out="c.net_amount or 0.0"
+                                              t-options="{'widget': 'monetary', 'display_currency': c.currency_id}"/>
+                                    </td>
+                                    <td>
+                                        <span t-attf-class="badge #{'text-bg-light border' if c.charge_type == 'tuition' else 'text-bg-info'}"
+                                              t-out="charge_type_labels.get(c.charge_type, c.charge_type)"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

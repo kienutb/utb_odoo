@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_tbu_tuition_fee_schedule_accountant,tbu.tuition.fee.schedule accountant,tbu.tuition.fee.schedule,tbu_base.group_tbu_accountant,crud,
+access_tbu_tuition_fee_schedule_sys_admin,tbu.tuition.fee.schedule sys_admin read,tbu.tuition.fee.schedule,tbu_base.group_tbu_sys_admin,r,
+access_tbu_tuition_exemption_accountant,tbu.tuition.exemption accountant,tbu.tuition.exemption,tbu_base.group_tbu_accountant,crud,
+access_tbu_tuition_exemption_sys_admin,tbu.tuition.exemption sys_admin read,tbu.tuition.exemption,tbu_base.group_tbu_sys_admin,r,
+access_tbu_tuition_charge_accountant,tbu.tuition.charge accountant,tbu.tuition.charge,tbu_base.group_tbu_accountant,crud,
+access_tbu_tuition_charge_sys_admin,tbu.tuition.charge sys_admin read,tbu.tuition.charge,tbu_base.group_tbu_sys_admin,r,
+access_tbu_tuition_charge_student,tbu.tuition.charge student read posted self,tbu.tuition.charge,tbu_base.group_tbu_student,r,"[('student_id.user_id', '=', user.id), ('invoice_state', '=', 'posted')]"
+access_tbu_tuition_billing_batch_accountant,tbu.tuition.billing.batch accountant,tbu.tuition.billing.batch,tbu_base.group_tbu_accountant,crud,
+access_tbu_tuition_billing_batch_sys_admin,tbu.tuition.billing.batch sys_admin read,tbu.tuition.billing.batch,tbu_base.group_tbu_sys_admin,r,

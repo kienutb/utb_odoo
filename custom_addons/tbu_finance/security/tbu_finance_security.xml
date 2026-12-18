@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Cấp quyền lập & quản lý hóa đơn chuẩn Odoo 20.0 cho Kế toán TBU-UIS -->
+        <!-- Giữ nguyên base.group_user qua Command.link để bảo toàn 100% test tbu_base -->
+        <record id="tbu_base.group_tbu_accountant" model="res.groups">
+            <field name="implied_ids" eval="[Command.link(ref('account.group_account_invoice'))]"/>
+        </record>
+    </data>
+</odoo>
