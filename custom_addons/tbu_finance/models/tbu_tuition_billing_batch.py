@@ -113,17 +113,17 @@ class TbuTuitionBillingBatch(models.Model):
     )
     charge_count = fields.Integer(
         'Số công nợ',
-        compute='_compute_totals',
+        compute='_compute_counts',
         store=False,
     )
     invoice_count = fields.Integer(
         'Số hóa đơn',
-        compute='_compute_totals',
+        compute='_compute_counts',
         store=False,
     )
     credit_note_count = fields.Integer(
         'Số phiếu ghi có',
-        compute='_compute_totals',
+        compute='_compute_counts',
         store=False,
     )
     total_gross_amount = fields.Monetary(
@@ -176,15 +176,28 @@ class TbuTuitionBillingBatch(models.Model):
 
     @api.depends(
         'charge_ids',
+        'invoice_ids',
+        'invoice_ids.move_type',
+        'invoice_ids.state',
+    )
+    def _compute_counts(self):
+        for batch in self:
+            batch.charge_count = len(batch.charge_ids)
+            batch.invoice_count = len(batch.invoice_ids.filtered(
+                lambda m: m.move_type == 'out_invoice' and m.state != 'cancel'
+            ))
+            batch.credit_note_count = len(batch.invoice_ids.filtered(
+                lambda m: m.move_type == 'out_refund' and m.state != 'cancel'
+            ))
+
+    @api.depends(
+        'charge_ids',
         'charge_ids.charge_type',
         'charge_ids.state',
         'charge_ids.gross_amount',
         'charge_ids.discount_amount',
         'charge_ids.signed_net_amount',
         'currency_id',
-        'invoice_ids',
-        'invoice_ids.move_type',
-        'invoice_ids.state',
     )
     def _compute_totals(self):
         for batch in self:
@@ -197,13 +210,6 @@ class TbuTuitionBillingBatch(models.Model):
             disc_dec = sum((Decimal(str(c.discount_amount)) for c in active_tuition), Decimal('0'))
             net_dec = sum((Decimal(str(c.signed_net_amount)) for c in charges), Decimal('0'))
 
-            batch.charge_count = len(charges)
-            batch.invoice_count = len(batch.invoice_ids.filtered(
-                lambda m: m.move_type == 'out_invoice' and m.state != 'cancel'
-            ))
-            batch.credit_note_count = len(batch.invoice_ids.filtered(
-                lambda m: m.move_type == 'out_refund' and m.state != 'cancel'
-            ))
             batch.total_gross_amount = float(quantize_money(gross_dec, dp))
             batch.total_discount_amount = float(quantize_money(disc_dec, dp))
             batch.total_net_amount = float(quantize_money(net_dec, dp))

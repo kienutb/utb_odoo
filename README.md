@@ -40,6 +40,10 @@ D:\coding\Odoo_20\python\python.exe D:\coding\Odoo_20\tests\load\load_test_enrol
 - Script bắt buộc `--db` khớp `^tbu_test_.+` (từ chối nếu sai tên DB) và hỗ trợ tùy chỉnh `--config`, `--students` (`60`), `--sections` (`12`), `--capacity` (`15`), `--workers` (`24`), `--rounds` (`3`), `--cleanup` (dọn dữ liệu benchmark sau khi hậu kiểm).
 - Kết quả chỉ PASS khi `GATE_R1_LOAD_AUDIT : PASS` (`0` oversell, `0` vượt tín chỉ, `0` trùng đăng ký, `0` trùng TKB, `0` deadlock, `0` lỗi ngoài dự kiến).
 
+### 3.2. Backup & Restore DB + Filestore
+- Quy trình sao lưu/khôi phục cặp **PostgreSQL DB (`pg_dump.exe -Fc` / `pg_restore.exe --no-owner --no-privileges`) + Filestore (`Compress-Archive` / `Expand-Archive`)**, đối chiếu parity 10 module/bảng cốt lõi/filestore và kiểm thử xác minh được hướng dẫn chi tiết tại [Sổ tay Vận hành (`docs/guides/operations_runbook.md`)](docs/guides/operations_runbook.md).
+- Khi chạy thao tác CLI trên Windows, chỉ truyền mật khẩu qua biến phiên tạm `$env:PGPASSWORD` (không ghi cứng vào script/Git) và xóa biến sau khi hoàn tất.
+
 ## 4. Quy trình Làm việc Hybrid (Antigravity + Codex)
 Mỗi module đi qua **4 nhịp** theo [implementation_plan.md](implementation_plan.md) (v5.1) và [AGENTS.md](AGENTS.md):
 1. **Nhịp 1 (Antigravity — A1):** Viết `docs/specs/<module>.md` (ERD, Data Dictionary, `security/ir.access.csv`) -> chờ duyệt.
@@ -56,4 +60,5 @@ Mỗi module đi qua **4 nhịp** theo [implementation_plan.md](implementation_p
 - **`P07a — tbu_portal`:** [Hướng dẫn Shell Cổng Sinh viên & Giảng viên TBU-UIS (`tbu_portal_guide.md`)](docs/guides/tbu_portal_guide.md) *(PASS Gate P07a — [Báo cáo QA](docs/qa/tbu_portal_report.md))*
 - **`P07b — tbu_enrollment`:** [Hướng dẫn Đăng ký Tín chỉ, Rút/Đổi lớp & TKB Portal (`tbu_enrollment_guide.md`)](docs/guides/tbu_enrollment_guide.md) *(PASS Gate R1 — [Báo cáo QA](docs/qa/tbu_enrollment_report.md))*
 - **`P08 — tbu_grading`:** [Hướng dẫn Quản lý Điểm, GPA/CPA, Cảnh báo Học vụ, Bảng điểm PDF/XLSX & Portal Điểm (`tbu_grading_guide.md`)](docs/guides/tbu_grading_guide.md) *(PASS Gate R2 — [Báo cáo QA](docs/qa/tbu_grading_report.md))*
-- **`P09 — tbu_finance`:** [Hướng dẫn Biểu giá Tín chỉ, Miễn giảm, Sinh hóa đơn & Portal Công nợ (`tbu_finance_guide.md`)](docs/guides/tbu_finance_guide.md) *(PASS Gate R3)*
+- **`P09 — tbu_finance`:** [Hướng dẫn Biểu giá Tín chỉ, Miễn giảm, Sinh hóa đơn & Portal Công nợ (`tbu_finance_guide.md`)](docs/guides/tbu_finance_guide.md) *(PASS Gate R3 — [Báo cáo QA](docs/qa/tbu_finance_report.md))*
+- **`P10 — Hardening & Regression`:** [Sổ tay Vận hành, Hồi quy & Backup/Restore (`operations_runbook.md`)](docs/guides/operations_runbook.md) *(PASS Gate P10 — [Báo cáo QA](docs/qa/p10_hardening_regression_report.md))*

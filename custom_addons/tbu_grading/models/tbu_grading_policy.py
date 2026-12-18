@@ -416,6 +416,8 @@ class TbuGradingPolicy(models.Model):
 
         cohort_id = False
         if student_rec:
+            if not self.env.su:
+                student_rec.check_access('read')
             student_sudo = student_rec.sudo().exists()
             if not student_sudo:
                 raise ValidationError(_('Sinh viên không tồn tại.'))

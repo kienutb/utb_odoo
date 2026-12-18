@@ -3,6 +3,7 @@ from decimal import Decimal, ROUND_HALF_EVEN, ROUND_HALF_UP
 from io import BytesIO
 import os
 import unicodedata
+from xml.sax.saxutils import escape as xml_escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
@@ -42,6 +43,13 @@ _FONT_CANDIDATES = [
 
 def _dec(value):
     return Decimal(str(round(float(value), 6)))
+
+
+def _safe_xlsx_text(value):
+    text = '' if value is False or value is None else str(value)
+    if text and text[0] in ('=', '+', '-', '@', '\t', '\r'):
+        return "'" + text
+    return text
 
 
 def _compare_metric(metric, operator, threshold):
@@ -642,13 +650,11 @@ class TbuStudentTermSummary(models.Model):
             Paragraph(txt('BẢNG ĐIỂM HỌC TẬP CHÍNH THỨC (TBU-UIS)'), title_style),
             Spacer(1, 4 * mm),
             Paragraph(
-                txt(
-                    f"<b>Mã SV:</b> {st['student_code']} &nbsp;&nbsp; "
-                    f"<b>Họ và tên:</b> {st['name']} &nbsp;&nbsp; "
-                    f"<b>Khóa:</b> {st['cohort_name']} &nbsp;&nbsp; "
-                    f"<b>Ngành:</b> {st['major_name']} &nbsp;&nbsp; "
-                    f"<b>Khoa:</b> {st['faculty_name']}"
-                ),
+                f"<b>{txt('Mã SV:')}</b> {xml_escape(txt(st['student_code']))} &nbsp;&nbsp; "
+                f"<b>{txt('Họ và tên:')}</b> {xml_escape(txt(st['name']))} &nbsp;&nbsp; "
+                f"<b>{txt('Khóa:')}</b> {xml_escape(txt(st['cohort_name']))} &nbsp;&nbsp; "
+                f"<b>{txt('Ngành:')}</b> {xml_escape(txt(st['major_name']))} &nbsp;&nbsp; "
+                f"<b>{txt('Khoa:')}</b> {xml_escape(txt(st['faculty_name']))}",
                 normal_style,
             ),
             Spacer(1, 4 * mm),
@@ -668,7 +674,7 @@ class TbuStudentTermSummary(models.Model):
             grade_rows.append([
                 txt(r['semester_code']),
                 txt(r['course_code']),
-                Paragraph(txt(r['course_name']), normal_style),
+                Paragraph(xml_escape(txt(r['course_name'])), normal_style),
                 f"{r['credits_snapshot']:g}",
                 str(r['attempt_number']),
                 s10,
@@ -744,7 +750,11 @@ class TbuStudentTermSummary(models.Model):
     def export_student_transcript_xlsx(self, student):
         data = self.build_student_transcript_data(student)
         output = BytesIO()
-        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+        workbook = xlsxwriter.Workbook(output, {
+            'in_memory': True,
+            'strings_to_formulas': False,
+            'strings_to_urls': False,
+        })
 
         title_fmt = workbook.add_format({'bold': True, 'font_size': 13})
         bold_fmt = workbook.add_format({'bold': True})
@@ -762,13 +772,13 @@ class TbuStudentTermSummary(models.Model):
         ws1 = workbook.add_worksheet('BangDiem')
         ws1.write(0, 0, 'BẢNG ĐIỂM HỌC TẬP CHÍNH THỨC (TBU-UIS)', title_fmt)
         ws1.write(2, 0, 'Mã sinh viên:', bold_fmt)
-        ws1.write(2, 1, st['student_code'])
+        ws1.write_string(2, 1, _safe_xlsx_text(st['student_code']))
         ws1.write(2, 2, 'Họ và tên:', bold_fmt)
-        ws1.write(2, 3, st['name'])
+        ws1.write_string(2, 3, _safe_xlsx_text(st['name']))
         ws1.write(3, 0, 'Khóa:', bold_fmt)
-        ws1.write(3, 1, st['cohort_name'])
+        ws1.write_string(3, 1, _safe_xlsx_text(st['cohort_name']))
         ws1.write(3, 2, 'Ngành / Khoa:', bold_fmt)
-        ws1.write(3, 3, f"{st['major_name']} - {st['faculty_name']}")
+        ws1.write_string(3, 3, _safe_xlsx_text(f"{st['major_name']} - {st['faculty_name']}"))
 
         headers1 = [
             'Học kỳ', 'Mã học phần', 'Tên học phần', 'Tín chỉ', 'Lần học',
@@ -778,9 +788,9 @@ class TbuStudentTermSummary(models.Model):
             ws1.write(5, col, h, header_fmt)
 
         for idx, rec in enumerate(data['records'], start=6):
-            ws1.write(idx, 0, rec['semester_code'], cell_fmt)
-            ws1.write(idx, 1, rec['course_code'], cell_fmt)
-            ws1.write(idx, 2, rec['course_name'], cell_fmt)
+            ws1.write_string(idx, 0, _safe_xlsx_text(rec['semester_code']), cell_fmt)
+            ws1.write_string(idx, 1, _safe_xlsx_text(rec['course_code']), cell_fmt)
+            ws1.write_string(idx, 2, _safe_xlsx_text(rec['course_name']), cell_fmt)
             ws1.write(idx, 3, rec['credits_snapshot'], num_1_fmt)
             ws1.write(idx, 4, rec['attempt_number'], int_fmt)
             ws1.write(idx, 5, rec['revision'], int_fmt)
@@ -788,7 +798,7 @@ class TbuStudentTermSummary(models.Model):
                 ws1.write(idx, 6, '', cell_fmt)
             else:
                 ws1.write(idx, 6, rec['score_10'], num_1_fmt)
-            ws1.write(idx, 7, rec['letter_grade'] or '', int_fmt)
+            ws1.write_string(idx, 7, _safe_xlsx_text(rec['letter_grade'] or ''), int_fmt)
             if rec['score_4'] is False or rec['score_4'] is None:
                 ws1.write(idx, 8, '', cell_fmt)
             else:
@@ -813,7 +823,7 @@ class TbuStudentTermSummary(models.Model):
             ws2.write(2, col, h, header_fmt)
 
         for idx, s in enumerate(data['summaries'], start=3):
-            ws2.write(idx, 0, s['semester_code'], cell_fmt)
+            ws2.write_string(idx, 0, _safe_xlsx_text(s['semester_code']), cell_fmt)
             ws2.write(idx, 1, s['year_of_study'], int_fmt)
             ws2.write(idx, 2, s['attempted_credits'], num_1_fmt)
             ws2.write(idx, 3, s['earned_credits'], num_1_fmt)
@@ -821,12 +831,12 @@ class TbuStudentTermSummary(models.Model):
             ws2.write(idx, 5, s['gpa_credits'], num_1_fmt)
             ws2.write(idx, 6, s['failed_credits'], num_1_fmt)
             ws2.write(idx, 7, s['semester_gpa'], num_2_fmt)
-            ws2.write(idx, 8, s['semester_rank'], cell_fmt)
+            ws2.write_string(idx, 8, _safe_xlsx_text(s['semester_rank']), cell_fmt)
             ws2.write(idx, 9, s['cumulative_earned_credits'], num_1_fmt)
             ws2.write(idx, 10, s['cumulative_gpa_credits'], num_1_fmt)
             ws2.write(idx, 11, s['cpa'], num_2_fmt)
-            ws2.write(idx, 12, s['academic_rank'], cell_fmt)
-            ws2.write(idx, 13, s['warning_level_label'], cell_fmt)
+            ws2.write_string(idx, 12, _safe_xlsx_text(s['academic_rank']), cell_fmt)
+            ws2.write_string(idx, 13, _safe_xlsx_text(s['warning_level_label']), cell_fmt)
             ws2.write(idx, 14, s['consecutive_warning_count'], int_fmt)
 
         ws2.set_column(0, 0, 14)
