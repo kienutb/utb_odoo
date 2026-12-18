@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_portal_account_wizard_form" model="ir.ui.view">
+        <field name="name">tbu.portal.account.wizard.form</field>
+        <field name="model">tbu.portal.account.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cấp tài khoản Portal (Sandbox)">
+                <field name="state" invisible="1"/>
+                <group invisible="state != 'draft'">
+                    <group string="Đối tượng cấp tài khoản">
+                        <field name="target_type"/>
+                        <field name="student_id"
+                               invisible="target_type != 'student'"
+                               required="target_type == 'student'"/>
+                        <field name="lecturer_id"
+                               invisible="target_type != 'lecturer'"
+                               required="target_type == 'lecturer'"/>
+                    </group>
+                    <group string="Thông tin tài khoản Portal">
+                        <field name="login"/>
+                        <field name="portal_email" widget="email"/>
+                        <field name="sandbox_mode"/>
+                        <field name="initial_password"
+                               password="True"
+                               invisible="not sandbox_mode"
+                               placeholder="Để trống để tự sinh mật khẩu ngẫu nhiên"/>
+                    </group>
+                </group>
+                <group string="Kết quả cấp tài khoản" invisible="state != 'done'">
+                    <field name="created_user_id"/>
+                    <field name="result_message"/>
+                </group>
+                <footer>
+                    <button name="action_provision_portal_account"
+                            string="Cấp tài khoản Portal"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button string="Hủy"
+                            class="btn-secondary"
+                            special="cancel"
+                            invisible="state != 'draft'"/>
+                    <button string="Đóng"
+                            class="btn-primary"
+                            special="cancel"
+                            invisible="state != 'done'"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tbu_portal_account_wizard" model="ir.actions.act_window">
+        <field name="name">Cấp tài khoản Portal (Sandbox)</field>
+        <field name="res_model">tbu.portal.account.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_student_list" model="ir.ui.view">
+        <field name="name">tbu.student.list</field>
+        <field name="model">tbu.student</field>
+        <field name="arch" type="xml">
+            <list string="Hồ sơ Sinh viên">
+                <field name="student_code"/>
+                <field name="name"/>
+                <field name="cohort_id"/>
+                <field name="major_id"/>
+                <field name="faculty_id"/>
+                <field name="admin_class_id"/>
+                <field name="academic_status"
+                       widget="badge"
+                       decoration-success="academic_status == 'studying'"
+                       decoration-info="academic_status == 'graduated'"
+                       decoration-warning="academic_status in ('reserved', 'suspended')"
+                       decoration-danger="academic_status == 'dropped'"/>
+                <field name="user_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_student_form" model="ir.ui.view">
+        <field name="name">tbu.student.form</field>
+        <field name="model">tbu.student</field>
+        <field name="arch" type="xml">
+            <form string="Hồ sơ Sinh viên">
+                <header>
+                    <button name="action_reserve"
+                            string="Bảo lưu"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="academic_status != 'studying'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_suspend"
+                            string="Đình chỉ"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="academic_status != 'studying'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_resume"
+                            string="Tiếp tục học"
+                            type="object"
+                            class="btn-primary"
+                            invisible="academic_status not in ('reserved', 'suspended')"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_graduate"
+                            string="Tốt nghiệp"
+                            type="object"
+                            class="btn-primary"
+                            invisible="academic_status != 'studying'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_drop_out"
+                            string="Thôi học"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="academic_status not in ('studying', 'reserved', 'suspended')"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="%(tbu_people.action_tbu_portal_account_wizard)d"
+                            string="Cấp tài khoản Portal"
+                            type="action"
+                            class="btn-primary"
+                            context="{'default_target_type': 'student', 'default_student_id': id}"
+                            invisible="user_id or not active"
+                            groups="tbu_base.group_tbu_academic_office,tbu_base.group_tbu_sys_admin"/>
+                    <field name="academic_status"
+                           widget="statusbar"
+                           statusbar_visible="studying,reserved,suspended,graduated,dropped"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="student_code"/>
+                        <h1>
+                            <field name="student_code" placeholder="VD: SV2024001"/>
+                        </h1>
+                        <label for="name"/>
+                        <h2>
+                            <field name="name" placeholder="Họ và tên sinh viên"/>
+                        </h2>
+                    </div>
+                    <notebook>
+                        <page name="academic_info" string="Thông tin Học vụ &amp; Liên kết">
+                            <group>
+                                <group string="Đào tạo">
+                                    <field name="cohort_id"/>
+                                    <field name="major_id"/>
+                                    <field name="faculty_id"/>
+                                    <field name="admin_class_id"/>
+                                    <field name="cohort_name" groups="tbu_base.group_tbu_student"/>
+                                    <field name="major_name" groups="tbu_base.group_tbu_student"/>
+                                    <field name="faculty_name" groups="tbu_base.group_tbu_student"/>
+                                    <field name="admin_class_name" groups="tbu_base.group_tbu_student"/>
+                                    <field name="admission_date"/>
+                                </group>
+                                <group string="Liên kết &amp; Trạng thái">
+                                    <field name="school_email" widget="email"/>
+                                    <field name="user_id" readonly="1"/>
+                                    <field name="partner_id" readonly="1"/>
+                                    <field name="active"/>
+                                </group>
+                            </group>
+                            <group string="Ghi chú nội bộ" groups="tbu_base.group_tbu_academic_office">
+                                <field name="note" nolabel="1"/>
+                            </group>
+                        </page>
+                        <page name="personal_pii"
+                              string="Thông tin Cá nhân (PII)"
+                              groups="tbu_base.group_tbu_academic_office,tbu_base.group_tbu_student">
+                            <group>
+                                <group string="Thông tin cá nhân">
+                                    <field name="date_of_birth"/>
+                                    <field name="gender"/>
+                                    <field name="place_of_birth"/>
+                                    <field name="ethnicity"/>
+                                    <field name="national_id"/>
+                                    <field name="national_id_issue_date"/>
+                                    <field name="national_id_issue_place"/>
+                                </group>
+                                <group string="Liên hệ &amp; Gia đình">
+                                    <field name="personal_phone"/>
+                                    <field name="personal_email" widget="email"/>
+                                    <field name="permanent_address"/>
+                                    <field name="current_address"/>
+                                    <field name="guardian_name"/>
+                                    <field name="guardian_phone"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_student_search" model="ir.ui.view">
+        <field name="name">tbu.student.search</field>
+        <field name="model">tbu.student</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_code"/>
+                <field name="name"/>
+                <field name="school_email"/>
+                <filter name="filter_studying" string="Đang học" domain="[('academic_status', '=', 'studying')]"/>
+                <filter name="filter_graduated" string="Đã tốt nghiệp" domain="[('academic_status', '=', 'graduated')]"/>
+                <filter name="filter_archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_cohort_id"
+                            string="Khóa tuyển sinh"
+                            context="{'group_by': 'cohort_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+                    <filter name="group_faculty_id"
+                            string="Khoa"
+                            context="{'group_by': 'faculty_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+                    <filter name="group_major_id"
+                            string="Ngành đào tạo"
+                            context="{'group_by': 'major_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+                    <filter name="group_academic_status"
+                            string="Trạng thái học vụ"
+                            context="{'group_by': 'academic_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_student" model="ir.actions.act_window">
+        <field name="name">Hồ sơ Sinh viên</field>
+        <field name="res_model">tbu.student</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_student_search"/>
+    </record>
+</odoo>

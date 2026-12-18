@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_admin_class_list_inherit_people" model="ir.ui.view">
+        <field name="name">tbu.admin.class.list.inherit.people</field>
+        <field name="model">tbu.admin.class</field>
+        <field name="inherit_id" ref="tbu_catalog.view_tbu_admin_class_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='expected_size']" position="after">
+                <field name="advisor_id"/>
+                <field name="student_count"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_tbu_admin_class_form_inherit_people" model="ir.ui.view">
+        <field name="name">tbu.admin.class.form.inherit.people</field>
+        <field name="model">tbu.admin.class</field>
+        <field name="inherit_id" ref="tbu_catalog.view_tbu_admin_class_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='expected_size']" position="after">
+                <field name="advisor_id"/>
+                <field name="student_count"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page name="student_ids"
+                          string="Danh sách Sinh viên"
+                          groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                        <field name="student_ids" readonly="1"/>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+</odoo>

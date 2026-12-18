@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_lecturer_list" model="ir.ui.view">
+        <field name="name">tbu.lecturer.list</field>
+        <field name="model">tbu.lecturer</field>
+        <field name="arch" type="xml">
+            <list string="Hồ sơ Giảng viên">
+                <field name="lecturer_code"/>
+                <field name="name"/>
+                <field name="academic_title"/>
+                <field name="degree"/>
+                <field name="faculty_id"/>
+                <field name="department_id"/>
+                <field name="lecturer_type"/>
+                <field name="employment_status"
+                       widget="badge"
+                       decoration-success="employment_status == 'active'"
+                       decoration-warning="employment_status == 'on_leave'"
+                       decoration-info="employment_status == 'retired'"
+                       decoration-danger="employment_status == 'resigned'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_lecturer_form" model="ir.ui.view">
+        <field name="name">tbu.lecturer.form</field>
+        <field name="model">tbu.lecturer</field>
+        <field name="arch" type="xml">
+            <form string="Hồ sơ Giảng viên">
+                <header>
+                    <button name="action_set_on_leave"
+                            string="Tạm nghỉ / Đi học"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="employment_status != 'active'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_activate"
+                            string="Quay lại công tác"
+                            type="object"
+                            class="btn-primary"
+                            invisible="employment_status != 'on_leave'"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_retire"
+                            string="Nghỉ hưu"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="employment_status not in ('active', 'on_leave')"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_resign"
+                            string="Nghỉ việc"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="employment_status not in ('active', 'on_leave')"
+                            groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="%(tbu_people.action_tbu_portal_account_wizard)d"
+                            string="Cấp tài khoản Portal"
+                            type="action"
+                            class="btn-primary"
+                            context="{'default_target_type': 'lecturer', 'default_lecturer_id': id}"
+                            invisible="user_id or not active"
+                            groups="tbu_base.group_tbu_academic_office,tbu_base.group_tbu_sys_admin"/>
+                    <field name="employment_status"
+                           widget="statusbar"
+                           statusbar_visible="active,on_leave,retired,resigned"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="lecturer_code"/>
+                        <h1>
+                            <field name="lecturer_code" placeholder="VD: GV001"/>
+                        </h1>
+                        <label for="name"/>
+                        <h2>
+                            <field name="name" placeholder="Họ và tên giảng viên"/>
+                        </h2>
+                    </div>
+                    <notebook>
+                        <page name="employment_info" string="Công tác &amp; Nhân sự">
+                            <group>
+                                <group string="Đơn vị &amp; Chức danh">
+                                    <field name="faculty_id"/>
+                                    <field name="department_id"/>
+                                    <field name="faculty_name" groups="tbu_base.group_tbu_lecturer"/>
+                                    <field name="department_name" groups="tbu_base.group_tbu_lecturer"/>
+                                    <field name="academic_title"/>
+                                    <field name="degree"/>
+                                    <field name="lecturer_type"/>
+                                </group>
+                                <group string="Liên hệ &amp; Tài khoản">
+                                    <field name="work_email" widget="email"/>
+                                    <field name="work_phone"/>
+                                    <field name="office_room"/>
+                                    <field name="employee_id"/>
+                                    <field name="user_id" readonly="1"/>
+                                    <field name="active"/>
+                                </group>
+                            </group>
+                            <group string="Ghi chú nội bộ" groups="tbu_base.group_tbu_academic_office">
+                                <field name="note" nolabel="1"/>
+                            </group>
+                        </page>
+                        <page name="personal_pii"
+                              string="Thông tin Cá nhân (PII)"
+                              groups="tbu_base.group_tbu_academic_office,tbu_base.group_tbu_lecturer">
+                            <group>
+                                <group string="Thông tin cá nhân">
+                                    <field name="date_of_birth"/>
+                                    <field name="gender"/>
+                                    <field name="national_id"/>
+                                </group>
+                                <group string="Liên hệ cá nhân">
+                                    <field name="personal_phone"/>
+                                    <field name="personal_email" widget="email"/>
+                                    <field name="address"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_lecturer_search" model="ir.ui.view">
+        <field name="name">tbu.lecturer.search</field>
+        <field name="model">tbu.lecturer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="lecturer_code"/>
+                <field name="name"/>
+                <field name="work_email"/>
+                <filter name="filter_active_status" string="Đang công tác" domain="[('employment_status', '=', 'active')]"/>
+                <filter name="filter_full_time" string="Cơ hữu" domain="[('lecturer_type', '=', 'full_time')]"/>
+                <filter name="filter_visiting" string="Thỉnh giảng" domain="[('lecturer_type', '=', 'visiting')]"/>
+                <filter name="filter_archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_faculty_id"
+                            string="Khoa"
+                            context="{'group_by': 'faculty_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                    <filter name="group_department_id"
+                            string="Bộ môn"
+                            context="{'group_by': 'department_id'}"
+                            groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                    <filter name="group_degree" string="Học vị" context="{'group_by': 'degree'}"/>
+                    <filter name="group_employment_status" string="Trạng thái công tác" context="{'group_by': 'employment_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_lecturer" model="ir.actions.act_window">
+        <field name="name">Hồ sơ Giảng viên</field>
+        <field name="res_model">tbu.lecturer</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_lecturer_search"/>
+    </record>
+</odoo>
