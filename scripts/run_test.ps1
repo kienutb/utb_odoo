@@ -14,7 +14,9 @@ param(
 
     [string]$DbName = "tbu_test_db",
 
-    [string]$ConfigPath = "D:\coding\Odoo_20\config\odoo_test.conf"
+    [string]$ConfigPath = "D:\coding\Odoo_20\config\odoo_test.conf",
+
+    [string]$CustomAddonsPath = ""
 )
 
 # 1. Cơ chế an toàn bắt buộc: chống chạy nhầm DB thật
@@ -23,11 +25,17 @@ if ([string]::IsNullOrWhiteSpace($DbName) -or ($DbName -notmatch '^tbu_test_.+')
     exit 1
 }
 
-# 2. Đường dẫn cố định của lõi Odoo 20 (CHỈ ĐỌC) và thư mục log
-$PythonExe = "D:\coding\Odoo_20\python\python.exe"
-$OdooBin   = "D:\coding\Odoo_20\server\odoo-bin"
-$QaDir     = "D:\coding\Odoo_20\docs\qa"
-$LogFile   = Join-Path $QaDir ("last_run_" + $Module + ".log")
+# 2. Đường dẫn cố định của lõi Odoo 20 (CHỈ ĐỌC) và thư mục làm việc hiện tại (hỗ trợ worktree)
+$PythonExe  = "D:\coding\Odoo_20\python\python.exe"
+$OdooBin    = "D:\coding\Odoo_20\server\odoo-bin"
+$CoreAddons = "D:\coding\Odoo_20\server\odoo\addons"
+$RepoRoot   = Split-Path -Parent $PSScriptRoot
+$QaDir      = Join-Path $RepoRoot "docs\qa"
+$LogFile    = Join-Path $QaDir ("last_run_" + $Module + ".log")
+if ([string]::IsNullOrWhiteSpace($CustomAddonsPath)) {
+    $CustomAddonsPath = Join-Path $RepoRoot "custom_addons"
+}
+$AddonsPath = "$CoreAddons,$CustomAddonsPath"
 
 if (-not (Test-Path -LiteralPath $PythonExe)) {
     Write-Host "[ERROR] Không tìm thấy Python tại: $PythonExe" -ForegroundColor Red
@@ -55,6 +63,7 @@ Write-Host "Module : $Module"
 Write-Host "Mode   : $Mode ($ModeFlag)"
 Write-Host "DB     : $DbName"
 Write-Host "Config : $ConfigPath"
+Write-Host "Addons : $AddonsPath"
 Write-Host "Log    : $LogFile"
 Write-Host "===========================" -ForegroundColor Cyan
 
@@ -64,6 +73,7 @@ $ErrorActionPreference = "Continue"
 
 & $PythonExe $OdooBin `
     -c $ConfigPath `
+    --addons-path $AddonsPath `
     -d $DbName `
     $ModeFlag $Module `
     --test-enable `
