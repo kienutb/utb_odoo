@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tbu_class_schedule_view_list" model="ir.ui.view">
+        <field name="name">tbu.class.schedule.list</field>
+        <field name="model">tbu.class.schedule</field>
+        <field name="arch" type="xml">
+            <list string="Lịch học / Thời khóa biểu">
+                <field name="section_id"/>
+                <field name="course_code"/>
+                <field name="course_name"/>
+                <field name="day_of_week"/>
+                <field name="slot_label"/>
+                <field name="room_code"/>
+                <field name="lecturer_name"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="section_state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="tbu_class_schedule_view_form" model="ir.ui.view">
+        <field name="name">tbu.class.schedule.form</field>
+        <field name="model">tbu.class.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Lịch học / Thời khóa biểu">
+                <sheet>
+                    <group>
+                        <field name="section_state" invisible="1"/>
+                        <field name="section_id" readonly="section_state in ('closed', 'cancelled')"/>
+                        <field name="day_of_week" readonly="section_state in ('closed', 'cancelled')"/>
+                        <field name="start_slot_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office" readonly="section_state in ('closed', 'cancelled')"/>
+                        <field name="end_slot_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office" readonly="section_state in ('closed', 'cancelled')"/>
+                        <field name="room_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office" readonly="section_state in ('closed', 'cancelled')"/>
+                        <field name="lecturer_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office" readonly="section_state in ('closed', 'cancelled')"/>
+                        <field name="slot_label" groups="tbu_base.group_tbu_faculty_leader"/>
+                        <field name="room_name" groups="tbu_base.group_tbu_faculty_leader"/>
+                        <field name="lecturer_name" groups="tbu_base.group_tbu_faculty_leader"/>
+                        <field name="start_date" readonly="section_state in ('closed', 'cancelled')"/>
+                        <field name="end_date" readonly="section_state in ('closed', 'cancelled')"/>
+                        <field name="start_minute"/>
+                        <field name="end_minute"/>
+                        <field name="note" readonly="section_state in ('closed', 'cancelled')"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="tbu_class_schedule_view_search" model="ir.ui.view">
+        <field name="name">tbu.class.schedule.search</field>
+        <field name="model">tbu.class.schedule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="section_id"/>
+                <field name="course_code"/>
+                <field name="room_code"/>
+                <field name="lecturer_name"/>
+                <group>
+                    <filter name="group_semester_id" string="Học kỳ" context="{'group_by': 'semester_id'}"/>
+                <filter name="group_day_of_week" string="Thứ" context="{'group_by': 'day_of_week'}"/>
+                <filter name="group_faculty_id" string="Khoa" context="{'group_by': 'faculty_id'}"/>
+                <filter name="group_section_state" string="Trạng thái" context="{'group_by': 'section_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_tbu_class_schedule" model="ir.actions.act_window">
+        <field name="name">Lịch học / Thời khóa biểu</field>
+        <field name="res_model">tbu.class.schedule</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="tbu_class_schedule_view_search"/>
+    </record>
+</odoo>

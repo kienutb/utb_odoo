@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tbu_records_root" name="Kết quả Học tập" parent="tbu_base.menu_tbu_root"
+              sequence="50" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+    <menuitem id="menu_tbu_academic_record" name="Sổ kết quả học tập" parent="menu_tbu_records_root"
+              action="action_tbu_academic_record" sequence="10" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+    <menuitem id="menu_tbu_record_import_wizard" name="Import Kết quả học tập (CSV)" parent="menu_tbu_records_root"
+              action="action_tbu_record_import_wizard" sequence="20" groups="tbu_base.group_tbu_academic_office"/>
+</odoo>

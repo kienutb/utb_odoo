@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_academic_record_list" model="ir.ui.view">
+        <field name="name">tbu.academic.record.list</field>
+        <field name="model">tbu.academic.record</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="student_code"/>
+                    <field name="student_name"/>
+                    <field name="course_code"/>
+                    <field name="course_name"/>
+                    <field name="semester_code"/>
+                    <field name="attempt_number"/>
+                    <field name="revision"/>
+                    <field name="credits_snapshot"/>
+                    <field name="score_10"/>
+                    <field name="letter_grade"/>
+                    <field name="score_4"/>
+                <field name="is_passed" widget="boolean"/>
+                <field name="source_type"/>
+                <field name="state" widget="badge" decoration-success="state == 'official'"
+                       decoration-warning="state == 'superseded'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_tbu_academic_record_form" model="ir.ui.view">
+        <field name="name">tbu.academic.record.form</field>
+        <field name="model">tbu.academic.record</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Công bố chính thức" class="btn-primary"
+                            invisible="state != 'draft'" groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_create_adjustment" type="object" string="Tạo bản điều chỉnh"
+                            invisible="state != 'official'" groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_cancel_draft" type="object" string="Hủy bản nháp"
+                            invisible="state != 'draft'" groups="tbu_base.group_tbu_academic_office"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,official,superseded,cancelled"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Chính thức" bg_color="text-bg-success" invisible="state != 'official'"/>
+                    <widget name="web_ribbon" title="Đã thay thế" bg_color="text-bg-warning" invisible="state != 'superseded'"/>
+                    <widget name="web_ribbon" title="Đã hủy" bg_color="text-bg-danger" invisible="state != 'cancelled'"/>
+                    <group>
+                        <group string="Kết quả học tập">
+                            <field name="student_id" readonly="state != &apos;draft&apos;"/>
+                    <field name="course_id" readonly="state != &apos;draft&apos;"/>
+                    <field name="semester_id" readonly="state != &apos;draft&apos;"/>
+                    <field name="faculty_id" readonly="state != &apos;draft&apos;"/>
+                    <field name="attempt_number" readonly="state != &apos;draft&apos;"/>
+                    <field name="revision" readonly="state != &apos;draft&apos;"/>
+                    <field name="source_type" readonly="state != &apos;draft&apos;"/>
+                        </group>
+                        <group string="Điểm và tín chỉ">
+                            <field name="credits_snapshot" readonly="state != &apos;draft&apos;"/>
+                    <field name="score_10" readonly="state != &apos;draft&apos;"/>
+                    <field name="letter_grade" readonly="state != &apos;draft&apos;"/>
+                    <field name="score_4" readonly="state != &apos;draft&apos;"/>
+                    <field name="is_passed" readonly="state != &apos;draft&apos;"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="notes" string="Ghi chú và tham chiếu">
+                            <group>
+                                <field name="note" readonly="state != &apos;draft&apos;"/>
+                    <field name="external_ref" readonly="state != &apos;draft&apos;"/>
+                                <field name="supersedes_id"/>
+                    <field name="superseded_by_id"/>
+                            </group>
+                        </page>
+                        <page name="audit" string="Nhật ký" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                            <group>
+                                <field name="create_uid" readonly="1"/>
+                    <field name="create_date" readonly="1"/>
+                    <field name="published_by_id" readonly="1"/>
+                    <field name="published_at" readonly="1"/>
+                    <field name="cancelled_by_id" readonly="1"/>
+                    <field name="cancelled_at" readonly="1"/>
+                    <field name="cancel_reason" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_tbu_academic_record_search" model="ir.ui.view">
+        <field name="name">tbu.academic.record.search</field>
+        <field name="model">tbu.academic.record</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_code"/>
+                    <field name="student_name"/>
+                    <field name="course_code"/>
+                    <field name="course_name"/>
+                    <field name="semester_code"/>
+                    <field name="external_ref"/>
+                <filter name="official" string="Chính thức" domain="[('state', '=', 'official')]"/>
+                <filter name="draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="superseded" string="Đã thay thế" domain="[('state', '=', 'superseded')]"/>
+                <filter name="cancelled" string="Đã hủy" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="passed" string="Đạt" domain="[('is_passed', '=', True)]"/>
+                <filter name="failed" string="Không đạt" domain="[('is_passed', '=', False)]"/>
+                <group>
+                    <filter name="group_semester_id" string="Học kỳ" context="{'group_by': 'semester_id'}"/>
+                    <filter name="group_course_id" string="Học phần" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_faculty_id" string="Khoa" context="{'group_by': 'faculty_id'}"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                    <filter name="group_source_type" string="Nguồn" context="{'group_by': 'source_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_tbu_academic_record" model="ir.actions.act_window">
+        <field name="name">Sổ kết quả học tập</field>
+        <field name="res_model">tbu.academic.record</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_academic_record_search"/>
+    </record>
+</odoo>

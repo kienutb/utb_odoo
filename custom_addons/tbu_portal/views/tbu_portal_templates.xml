@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_home_tbu" inherit_id="portal.portal_my_home" name="Các cổng TBU-UIS">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <div id="tbu_portal_my_home_cards" class="mb-4"
+                 groups="tbu_base.group_tbu_student,tbu_base.group_tbu_lecturer">
+                <a id="tbu_portal_home_card_student" href="/my/tbu/student"
+                   groups="tbu_base.group_tbu_student" class="card card-body text-decoration-none">
+                    <span class="h5"><i class="fa fa-graduation-cap me-2" aria-hidden="true"/>Cổng Sinh viên TBU-UIS</span>
+                    <span class="text-body-secondary">Thông tin học vụ, lịch học, kết quả học tập và học phí</span>
+                </a>
+                <a id="tbu_portal_home_card_lecturer" href="/my/tbu/lecturer"
+                   groups="tbu_base.group_tbu_lecturer" class="card card-body text-decoration-none">
+                    <span class="h5"><i class="fa fa-id-badge me-2" aria-hidden="true"/>Cổng Giảng viên TBU-UIS</span>
+                    <span class="text-body-secondary">Hồ sơ công tác, lịch giảng dạy và nhập điểm lớp học phần</span>
+                </a>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="portal_breadcrumbs_tbu" inherit_id="portal.portal_breadcrumbs" name="Điều hướng TBU-UIS">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'tbu_student_dashboard'" class="breadcrumb-item active" aria-current="page">Cổng Sinh viên</li>
+            <li t-if="page_name == 'tbu_lecturer_dashboard'" class="breadcrumb-item active" aria-current="page">Cổng Giảng viên</li>
+        </xpath>
+    </template>
+
+    <template id="portal_tbu_shell" name="Bố cục cổng TBU-UIS">
+        <t t-call="portal.portal_layout">
+            <div class="row g-4">
+                <aside class="col-12 col-lg-3">
+                    <div class="border rounded-3 p-3">
+                        <div class="fw-semibold text-break" t-out="student.name if tbu_role == 'student' else lecturer.name"/>
+                        <div class="text-body-secondary small mb-3" t-out="student.student_code if tbu_role == 'student' else lecturer.lecturer_code"/>
+                        <nav aria-label="Điều hướng TBU-UIS">
+                            <ul id="tbu_portal_sidebar_links" class="nav nav-pills flex-column gap-1">
+                                <li class="nav-item">
+                                    <a t-attf-class="nav-link #{'active' if tbu_portal_active_nav == 'overview' else ''}"
+                                       t-att-aria-current="'page' if tbu_portal_active_nav == 'overview' else None"
+                                       t-att-href="tbu_portal_home_url">Tổng quan &amp; Hồ sơ</a>
+                                </li>
+                                <li id="tbu_portal_student_sidebar_links" class="d-flex flex-column gap-1" t-if="tbu_role == 'student'"/>
+                                <li id="tbu_portal_lecturer_sidebar_links" class="d-flex flex-column gap-1" t-if="tbu_role == 'lecturer'"/>
+                            </ul>
+                        </nav>
+                    </div>
+                </aside>
+                <main id="tbu_portal_main_content" class="col-12 col-lg-9">
+                    <t t-out="0"/>
+                </main>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_tbu_student_dashboard" name="Hồ sơ Sinh viên TBU-UIS">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <h1 class="h3 mb-3">Cổng Sinh viên</h1>
+            <section class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Thông tin học vụ</h2>
+                    <dl class="row mb-0">
+                    <dt class="col-sm-5">Mã sinh viên</dt>
+                    <dd class="col-sm-7"><span t-field="student.student_code"/></dd>
+                    <dt class="col-sm-5">Họ và tên</dt>
+                    <dd class="col-sm-7"><span t-field="student.name"/></dd>
+                    <dt class="col-sm-5">Trạng thái học vụ</dt>
+                    <dd class="col-sm-7"><span class="badge text-bg-primary" t-field="student.academic_status"/></dd>
+                    <dt class="col-sm-5">Khoa</dt>
+                    <dd class="col-sm-7"><span t-field="student.faculty_name"/></dd>
+                    <dt class="col-sm-5">Ngành</dt>
+                    <dd class="col-sm-7"><span t-field="student.major_name"/></dd>
+                    <dt class="col-sm-5">Khóa tuyển sinh</dt>
+                    <dd class="col-sm-7"><span t-field="student.cohort_name"/></dd>
+                    <dt class="col-sm-5">Lớp hành chính</dt>
+                    <dd class="col-sm-7"><span t-field="student.admin_class_name"/></dd>
+                    <dt class="col-sm-5">Ngày nhập học</dt>
+                    <dd class="col-sm-7"><span t-field="student.admission_date"/></dd>
+                    <dt class="col-sm-5">Email trường</dt>
+                    <dd class="col-sm-7"><span t-field="student.school_email"/></dd>
+                    </dl>
+                </div>
+            </section>
+            <section class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Thông tin liên hệ cá nhân</h2>
+                    <dl class="row mb-0">
+                    <dt class="col-sm-5">Ngày sinh</dt>
+                    <dd class="col-sm-7"><span t-field="student.date_of_birth"/></dd>
+                    <dt class="col-sm-5">Giới tính</dt>
+                    <dd class="col-sm-7"><span t-field="student.gender"/></dd>
+                    <dt class="col-sm-5">Điện thoại</dt>
+                    <dd class="col-sm-7"><span t-field="student.personal_phone"/></dd>
+                    <dt class="col-sm-5">Email cá nhân</dt>
+                    <dd class="col-sm-7"><span t-field="student.personal_email"/></dd>
+                    <dt class="col-sm-5">Địa chỉ hiện tại</dt>
+                    <dd class="col-sm-7"><span t-field="student.current_address"/></dd>
+                    <t t-if="masked_national_id">
+                        <dt class="col-sm-5">Số CCCD/CMND</dt>
+                        <dd class="col-sm-7" t-out="masked_national_id"/>
+                    </t>
+                    </dl>
+                </div>
+            </section>
+            <div id="tbu_portal_student_cards" class="row g-3 mt-3"/>
+        </t>
+    </template>
+
+    <template id="portal_tbu_lecturer_dashboard" name="Hồ sơ Giảng viên TBU-UIS">
+        <t t-call="tbu_portal.portal_tbu_shell">
+            <h1 class="h3 mb-3">Cổng Giảng viên</h1>
+            <section class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Thông tin công tác</h2>
+                    <dl class="row mb-0">
+                    <dt class="col-sm-5">Mã giảng viên</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.lecturer_code"/></dd>
+                    <dt class="col-sm-5">Họ và tên</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.name"/></dd>
+                    <dt class="col-sm-5">Học hàm</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.academic_title"/></dd>
+                    <dt class="col-sm-5">Học vị</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.degree"/></dd>
+                    <dt class="col-sm-5">Loại giảng viên</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.lecturer_type"/></dd>
+                    <dt class="col-sm-5">Trạng thái công tác</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.employment_status"/></dd>
+                    <dt class="col-sm-5">Khoa</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.faculty_name"/></dd>
+                    <dt class="col-sm-5">Bộ môn</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.department_name"/></dd>
+                    <dt class="col-sm-5">Email công tác</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.work_email"/></dd>
+                    <dt class="col-sm-5">Điện thoại công tác</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.work_phone"/></dd>
+                    <dt class="col-sm-5">Phòng làm việc</dt>
+                    <dd class="col-sm-7"><span t-field="lecturer.office_room"/></dd>
+                    <t t-if="masked_national_id">
+                        <dt class="col-sm-5">Số CCCD/CMND</dt>
+                        <dd class="col-sm-7" t-out="masked_national_id"/>
+                    </t>
+                    </dl>
+                </div>
+            </section>
+            <div id="tbu_portal_lecturer_cards" class="row g-3 mt-3"/>
+        </t>
+    </template>
+</odoo>

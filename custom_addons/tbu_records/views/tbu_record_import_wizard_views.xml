@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_record_import_wizard_form" model="ir.ui.view">
+        <field name="name">tbu.record.import.wizard.form</field>
+        <field name="model">tbu.record.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Kết quả học tập">
+                <group>
+                    <field name="state" invisible="1"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="csv_file" filename="filename" readonly="state == 'done'"/>
+                    <field name="delimiter" readonly="state == &apos;done&apos;"/>
+                    <field name="dry_run" readonly="state == &apos;done&apos;"/>
+                    <field name="publish_immediately" readonly="state == &apos;done&apos;"/>
+                    <field name="default_source_type" readonly="state == &apos;done&apos;"/>
+                </group>
+                <group invisible="state == 'draft'">
+                    <field name="total_rows"/>
+                    <field name="valid_rows"/>
+                    <field name="created_count"/>
+                    <field name="error_count"/>
+                    <field name="summary_message"/>
+                </group>
+                <field name="line_ids" invisible="state == 'draft'">
+                    <list create="0" edit="0" delete="0" decoration-danger="status == 'error'">
+                        <field name="row_number"/>
+                    <field name="student_code"/>
+                    <field name="course_code"/>
+                    <field name="semester_code"/>
+                    <field name="attempt_number"/>
+                    <field name="revision"/>
+                        <field name="status" widget="badge"/>
+                        <field name="action_taken"/>
+                        <field name="message"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_run_import" type="object" string="Chạy đối soát / Import"
+                            class="btn-primary" invisible="state == 'done'"/>
+                    <button string="Đóng" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_tbu_record_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import Kết quả học tập (CSV)</field>
+        <field name="res_model">tbu.record.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

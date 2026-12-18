@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_tbu_class_section_academic_office,tbu.class.section academic_office,tbu.class.section,tbu_base.group_tbu_academic_office,crud,
+access_tbu_class_section_sys_admin,tbu.class.section sys_admin read,tbu.class.section,tbu_base.group_tbu_sys_admin,r,
+access_tbu_class_section_faculty_leader,tbu.class.section faculty_leader read own,tbu.class.section,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids), ('semester_id.state', 'in', ('open', 'closed'))]"
+access_tbu_class_section_lecturer,tbu.class.section lecturer read assigned,tbu.class.section,tbu_base.group_tbu_lecturer,r,"['&', ('state', 'in', ('open', 'locked', 'closed')), '|', ('lecturer_id.user_id', '=', user.id), ('schedule_ids.effective_lecturer_id.user_id', '=', user.id)]"
+access_tbu_class_section_student,tbu.class.section student read open,tbu.class.section,tbu_base.group_tbu_student,r,"[('state', '=', 'open'), ('active', '=', True)]"
+access_tbu_class_schedule_academic_office,tbu.class.schedule academic_office,tbu.class.schedule,tbu_base.group_tbu_academic_office,crud,
+access_tbu_class_schedule_sys_admin,tbu.class.schedule sys_admin read,tbu.class.schedule,tbu_base.group_tbu_sys_admin,r,
+access_tbu_class_schedule_faculty_leader,tbu.class.schedule faculty_leader read own,tbu.class.schedule,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids), ('semester_id.state', 'in', ('open', 'closed'))]"
+access_tbu_class_schedule_lecturer,tbu.class.schedule lecturer read assigned,tbu.class.schedule,tbu_base.group_tbu_lecturer,r,"[('effective_lecturer_id.user_id', '=', user.id), ('section_state', 'in', ('open', 'locked', 'closed'))]"
+access_tbu_class_schedule_student,tbu.class.schedule student read open,tbu.class.schedule,tbu_base.group_tbu_student,r,"[('section_state', '=', 'open'), ('section_id.active', '=', True)]"

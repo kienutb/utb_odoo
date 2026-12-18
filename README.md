@@ -41,3 +41,6 @@ Mỗi module đi qua **4 nhịp** theo [implementation_plan.md](implementation_p
 - **`P02 — tbu_catalog`:** [Hướng dẫn quản trị Danh mục Đào tạo & Import CSV (`tbu_catalog_guide.md`)](docs/guides/tbu_catalog_guide.md) *(OFFICIAL — Đã nghiệm thu Gate P02)*
 - **`P03 — tbu_curriculum`:** [Hướng dẫn quản lý Học phần & Chương trình Đào tạo (`tbu_curriculum_guide.md`)](docs/guides/tbu_curriculum_guide.md) *(OFFICIAL — Đã nghiệm thu Gate P03)*
 - **`P04 — tbu_people`:** [Hướng dẫn quản lý Hồ sơ Sinh viên, Giảng viên & Tài khoản Portal (`tbu_people_guide.md`)](docs/guides/tbu_people_guide.md) *(OFFICIAL — Đã nghiệm thu Gate P04)*
+- **`P05 — tbu_records`:** [Hướng dẫn Sổ Kết quả Học tập Chính thức & Import CSV (`tbu_records_guide.md`)](docs/guides/tbu_records_guide.md) *(PASS Gate P05 — [Báo cáo QA](docs/qa/tbu_records_report.md))*
+- **`P06 — tbu_scheduling`:** [Hướng dẫn Lớp học phần, Phân công Giảng viên & Thời khóa biểu (`tbu_scheduling_guide.md`)](docs/guides/tbu_scheduling_guide.md) *(PASS Gate P06 — [Báo cáo QA](docs/qa/tbu_scheduling_report.md))*
+- **`P07a — tbu_portal`:** [Hướng dẫn Shell Cổng Sinh viên & Giảng viên TBU-UIS (`tbu_portal_guide.md`)](docs/guides/tbu_portal_guide.md) *(PASS Gate P07a — [Báo cáo QA](docs/qa/tbu_portal_report.md))*

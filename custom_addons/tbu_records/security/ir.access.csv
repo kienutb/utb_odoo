@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_tbu_academic_record_academic_office,tbu.academic.record academic_office,tbu.academic.record,tbu_base.group_tbu_academic_office,crud,
+access_tbu_academic_record_sys_admin,tbu.academic.record sys_admin read,tbu.academic.record,tbu_base.group_tbu_sys_admin,r,
+access_tbu_academic_record_faculty_leader,tbu.academic.record faculty_leader read official own,tbu.academic.record,tbu_base.group_tbu_faculty_leader,r,"[('state', '=', 'official'), ('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_academic_record_student,tbu.academic.record student read official self,tbu.academic.record,tbu_base.group_tbu_student,r,"[('state', '=', 'official'), ('student_id.user_id', '=', user.id)]"
+access_tbu_record_import_wizard_academic_office,tbu.record.import.wizard academic_office,tbu.record.import.wizard,tbu_base.group_tbu_academic_office,crud,"[('create_uid', '=', user.id)]"
+access_tbu_record_import_wizard_owner_restriction,tbu.record.import.wizard owner restriction,tbu.record.import.wizard,,crud,"[('create_uid', '=', user.id)]"
+access_tbu_record_import_line_academic_office,tbu.record.import.line academic_office,tbu.record.import.line,tbu_base.group_tbu_academic_office,crud,"[('wizard_id.create_uid', '=', user.id)]"
+access_tbu_record_import_line_owner_restriction,tbu.record.import.line owner restriction,tbu.record.import.line,,crud,"[('wizard_id.create_uid', '=', user.id)]"

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tbu_class_section_view_list" model="ir.ui.view">
+        <field name="name">tbu.class.section.list</field>
+        <field name="model">tbu.class.section</field>
+        <field name="arch" type="xml">
+            <list string="Lớp học phần">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="semester_id"/>
+                <field name="course_id"/>
+                <field name="faculty_id"/> 
+                <field name="lecturer_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office"/>
+                <field name="lecturer_name" groups="tbu_base.group_tbu_faculty_leader"/>
+                <field name="enrolled_count"/>
+                <field name="max_capacity"/>
+                <field name="schedule_summary" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="tbu_class_section_view_form" model="ir.ui.view">
+        <field name="name">tbu.class.section.form</field>
+        <field name="model">tbu.class.section</field>
+        <field name="arch" type="xml">
+            <form string="Lớp học phần">
+                <header>
+                    <button type="object" name="action_open" string="Mở đăng ký" class="btn-primary"
+                            invisible="state != 'draft'" groups="tbu_base.group_tbu_academic_office"/>
+                    <button type="object" name="action_lock" string="Chốt lớp" invisible="state != 'open'" groups="tbu_base.group_tbu_academic_office"/>
+                    <button type="object" name="action_close" string="Kết thúc lớp" invisible="state != 'locked'" groups="tbu_base.group_tbu_academic_office"/>
+                    <button type="object" name="action_cancel" string="Hủy lớp"
+                            invisible="state not in ('draft', 'open', 'locked')" groups="tbu_base.group_tbu_academic_office"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,locked,closed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="code" readonly="state != 'draft'"/>
+                        <field name="name" readonly="state in ('closed', 'cancelled')"/>
+                        <field name="semester_id" readonly="state != 'draft'"/>
+                        <field name="course_id" readonly="state != 'draft'"/>
+                        <field name="faculty_id"/>
+                        <field name="lecturer_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office" readonly="state in ('closed', 'cancelled')"/>
+                        <field name="lecturer_name" groups="tbu_base.group_tbu_faculty_leader"/>
+                        <field name="max_capacity" readonly="state in ('closed', 'cancelled')"/>
+                        <field name="enrolled_count"/>
+                        <field name="remaining_seats"/>
+                        <field name="active" readonly="state in ('locked', 'closed', 'cancelled')"/>
+                    </group>
+                    <notebook>
+                        <page name="schedule" string="Lịch học / Thời khóa biểu">
+                            <field name="schedule_ids" readonly="state in ('closed', 'cancelled')">
+                                <list editable="bottom">
+                                    <field name="day_of_week"/>
+                                    <field name="start_slot_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office"/>
+                                    <field name="end_slot_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office"/>
+                                    <field name="slot_label" groups="tbu_base.group_tbu_faculty_leader"/>
+                                    <field name="room_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office"/>
+                                    <field name="room_code" groups="tbu_base.group_tbu_faculty_leader"/>
+                                    <field name="lecturer_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office"/>
+                                    <field name="lecturer_name" groups="tbu_base.group_tbu_faculty_leader"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="audit" string="Ghi chú và lịch sử">
+                            <group>
+                                <field name="note" readonly="state in ('closed', 'cancelled')"/>
+                                <field name="opened_by_id"/>
+                                <field name="opened_at"/>
+                                <field name="locked_by_id"/>
+                                <field name="locked_at"/>
+                                <field name="closed_by_id"/>
+                                <field name="closed_at"/>
+                                <field name="cancelled_by_id"/>
+                                <field name="cancelled_at"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="tbu_class_section_view_search" model="ir.ui.view">
+        <field name="name">tbu.class.section.search</field>
+        <field name="model">tbu.class.section</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="course_code"/>
+                <field name="course_name"/>
+                <field name="semester_code"/>
+                <field name="lecturer_name"/>
+                <filter name="draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="open" string="Mở đăng ký" domain="[('state', '=', 'open')]"/>
+                <filter name="locked" string="Đã chốt" domain="[('state', '=', 'locked')]"/>
+                <filter name="closed" string="Đã kết thúc" domain="[('state', '=', 'closed')]"/>
+                <filter name="cancelled" string="Đã hủy" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_semester_id" string="Học kỳ" context="{'group_by': 'semester_id'}"/>
+                <filter name="group_faculty_id" string="Khoa" context="{'group_by': 'faculty_id'}"/>
+                <filter name="group_course_id" string="Học phần" context="{'group_by': 'course_id'}"/>
+                <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_tbu_class_section" model="ir.actions.act_window">
+        <field name="name">Lớp học phần</field>
+        <field name="res_model">tbu.class.section</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="tbu_class_section_view_search"/>
+    </record>
+</odoo>

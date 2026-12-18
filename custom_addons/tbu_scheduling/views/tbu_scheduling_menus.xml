@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tbu_scheduling_root" name="Lớp học phần &amp; TKB" parent="tbu_base.menu_tbu_root"
+              sequence="60" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+    <menuitem id="menu_tbu_class_section" name="Lớp học phần" parent="menu_tbu_scheduling_root"
+              action="action_tbu_class_section" sequence="10"/>
+    <menuitem id="menu_tbu_class_schedule" name="Lịch học / Thời khóa biểu" parent="menu_tbu_scheduling_root"
+              action="action_tbu_class_schedule" sequence="20"/>
+</odoo>
