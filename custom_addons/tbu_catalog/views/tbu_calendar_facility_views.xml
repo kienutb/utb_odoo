@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_academic_year_list" model="ir.ui.view">
+        <field name="name">tbu.academic.year.list</field>
+        <field name="model">tbu.academic.year</field>
+        <field name="arch" type="xml">
+            <list string="Năm học">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="is_current" widget="boolean"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_academic_year_form" model="ir.ui.view">
+        <field name="name">tbu.academic.year.form</field>
+        <field name="model">tbu.academic.year</field>
+        <field name="arch" type="xml">
+            <form string="Năm học">
+                <header>
+                    <button name="action_open" type="object" string="Mở năm học"
+                            class="btn-primary" invisible="state != 'draft'" groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_set_current" type="object" string="Đặt làm năm học hiện hành"
+                            invisible="state != 'open' or is_current" groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_close" type="object" string="Đóng năm học"
+                            invisible="state != 'open'" groups="tbu_base.group_tbu_academic_office"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,closed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="code" readonly="state == 'closed'"/>
+                        <field name="name"/>
+                        <field name="start_date" readonly="state == 'closed'"/>
+                        <field name="end_date" readonly="state == 'closed'"/>
+                        <field name="is_current" widget="boolean" readonly="1"/>
+                        <field name="active"/>
+                    </group>
+                    <notebook>
+                        <page name="semester_ids" string="Học kỳ" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant">
+                            <field name="semester_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_academic_year_search" model="ir.ui.view">
+        <field name="name">tbu.academic.year.search</field>
+        <field name="model">tbu.academic.year</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="open" string="Đang mở" domain="[('state', '=', 'open')]"/>
+                <filter name="current" string="Hiện hành" domain="[('is_current', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_academic_year" model="ir.actions.act_window">
+        <field name="name">Năm học</field>
+        <field name="res_model">tbu.academic.year</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_academic_year_search"/>
+    </record>
+
+    <record id="view_tbu_semester_list" model="ir.ui.view">
+        <field name="name">tbu.semester.list</field>
+        <field name="model">tbu.semester</field>
+        <field name="arch" type="xml">
+            <list string="Học kỳ">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="academic_year_id"/>
+                <field name="sequence"/>
+                <field name="semester_type"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="is_current" widget="boolean"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_semester_form" model="ir.ui.view">
+        <field name="name">tbu.semester.form</field>
+        <field name="model">tbu.semester</field>
+        <field name="arch" type="xml">
+            <form string="Học kỳ">
+                <header>
+                    <button name="action_open" type="object" string="Mở học kỳ"
+                            class="btn-primary" invisible="state != 'draft'" groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_set_current" type="object" string="Đặt làm học kỳ hiện hành"
+                            invisible="state != 'open' or is_current" groups="tbu_base.group_tbu_academic_office"/>
+                    <button name="action_close" type="object" string="Đóng học kỳ"
+                            invisible="state != 'open'" groups="tbu_base.group_tbu_academic_office"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,closed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="code" readonly="state == 'closed'"/>
+                        <field name="name"/>
+                        <field name="academic_year_id" readonly="state == 'closed'"/>
+                        <field name="sequence" readonly="state == 'closed'"/>
+                        <field name="semester_type" readonly="state == 'closed'"/>
+                        <field name="start_date" readonly="state == 'closed'"/>
+                        <field name="end_date" readonly="state == 'closed'"/>
+                        <field name="is_current" widget="boolean" readonly="1"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_semester_search" model="ir.ui.view">
+        <field name="name">tbu.semester.search</field>
+        <field name="model">tbu.semester</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="open" string="Đang mở" domain="[('state', '=', 'open')]"/>
+                <filter name="current" string="Hiện hành" domain="[('is_current', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_academic_year_id" string="Năm học" context="{'group_by': 'academic_year_id'}"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_semester" model="ir.actions.act_window">
+        <field name="name">Học kỳ</field>
+        <field name="res_model">tbu.semester</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_semester_search"/>
+    </record>
+
+    <record id="view_tbu_room_list" model="ir.ui.view">
+        <field name="name">tbu.room.list</field>
+        <field name="model">tbu.room</field>
+        <field name="arch" type="xml">
+            <list string="Phòng học">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="building"/>
+                <field name="floor"/>
+                <field name="room_type"/>
+                <field name="capacity"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_room_form" model="ir.ui.view">
+        <field name="name">tbu.room.form</field>
+        <field name="model">tbu.room</field>
+        <field name="arch" type="xml">
+            <form string="Phòng học">
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="building"/>
+                        <field name="floor"/>
+                        <field name="room_type"/>
+                        <field name="capacity"/>
+                        <field name="equipment_note"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_room_search" model="ir.ui.view">
+        <field name="name">tbu.room.search</field>
+        <field name="model">tbu.room</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_building" string="Tòa nhà / Cơ sở" context="{'group_by': 'building'}"/>
+                    <filter name="group_room_type" string="Loại phòng" context="{'group_by': 'room_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_room" model="ir.actions.act_window">
+        <field name="name">Phòng học</field>
+        <field name="res_model">tbu.room</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_room_search"/>
+    </record>
+
+    <record id="view_tbu_time_slot_list" model="ir.ui.view">
+        <field name="name">tbu.time.slot.list</field>
+        <field name="model">tbu.time.slot</field>
+        <field name="arch" type="xml">
+            <list string="Khung tiết học">
+                <field name="period_number"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="session"/>
+                <field name="start_time"/>
+                <field name="end_time"/>
+                <field name="duration_minutes"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_time_slot_form" model="ir.ui.view">
+        <field name="name">tbu.time.slot.form</field>
+        <field name="model">tbu.time.slot</field>
+        <field name="arch" type="xml">
+            <form string="Khung tiết học">
+                <sheet>
+                    <group>
+                        <field name="period_number"/>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="session"/>
+                        <field name="start_time"/>
+                        <field name="end_time"/>
+                        <field name="duration_minutes" readonly="1"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_time_slot_search" model="ir.ui.view">
+        <field name="name">tbu.time.slot.search</field>
+        <field name="model">tbu.time.slot</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_session" string="Buổi học" context="{'group_by': 'session'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_time_slot" model="ir.actions.act_window">
+        <field name="name">Khung tiết học</field>
+        <field name="res_model">tbu.time.slot</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_time_slot_search"/>
+    </record>
+</odoo>

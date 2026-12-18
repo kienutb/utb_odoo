@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_catalog_import_wizard_form" model="ir.ui.view">
+        <field name="name">tbu.catalog.import.wizard.form</field>
+        <field name="model">tbu.catalog.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import CSV Danh mục">
+                <group>
+                    <field name="target_model"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="csv_file" filename="filename"/>
+                    <field name="delimiter"/>
+                    <field name="dry_run"/>
+                    <field name="update_existing"/>
+                    <field name="state" invisible="1"/>
+                </group>
+                <group invisible="state != 'done'">
+                    <field name="total_rows"/>
+                    <field name="valid_rows"/>
+                    <field name="created_count"/>
+                    <field name="updated_count"/>
+                    <field name="error_count"/>
+                    <field name="summary_message"/>
+                </group>
+                <field name="line_ids" nolabel="1" invisible="state != 'done'">
+                    <list create="0" edit="0" delete="0" decoration-danger="status == 'error'"
+                          decoration-success="status == 'ok'">
+                        <field name="row_number"/>
+                        <field name="record_code"/>
+                        <field name="status" widget="badge"/>
+                        <field name="action_taken"/>
+                        <field name="message"/>
+                        <field name="raw_payload" optional="hide"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_run_import" type="object" string="Chạy kiểm tra (Dry-run)"
+                            class="btn-primary" invisible="not dry_run"/>
+                    <button name="action_run_import" type="object" string="Thực thi Import"
+                            class="btn-primary" invisible="dry_run"/>
+                    <button string="Đóng" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tbu_catalog_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import CSV Danh mục</field>
+        <field name="res_model">tbu.catalog.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tbu_catalog_import_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+</odoo>

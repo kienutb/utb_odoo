@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_tbu_faculty" model="ir.ui.view">
+        <field name="name">res.users.form.tbu.faculty</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='access_rights']/group[1]" position="inside">
+                <field name="tbu_faculty_ids" widget="many2many_tags" options="{'no_create': True}"
+                       groups="tbu_base.group_tbu_sys_admin" invisible="share"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

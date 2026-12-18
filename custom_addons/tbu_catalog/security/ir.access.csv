@@ -1,0 +1,37 @@
+id,name,model_id,group_id/id,operation,domain
+access_tbu_faculty_academic_office,tbu.faculty academic_office,tbu.faculty,tbu_base.group_tbu_academic_office,crud,
+access_tbu_faculty_sys_admin,tbu.faculty sys_admin read,tbu.faculty,tbu_base.group_tbu_sys_admin,r,
+access_tbu_faculty_faculty_leader,tbu.faculty faculty_leader read own,tbu.faculty,tbu_base.group_tbu_faculty_leader,r,"[('id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_faculty_accountant,tbu.faculty accountant read active,tbu.faculty,tbu_base.group_tbu_accountant,r,"[('active', '=', True)]"
+access_tbu_department_academic_office,tbu.department academic_office,tbu.department,tbu_base.group_tbu_academic_office,crud,
+access_tbu_department_sys_admin,tbu.department sys_admin read,tbu.department,tbu_base.group_tbu_sys_admin,r,
+access_tbu_department_faculty_leader,tbu.department faculty_leader read own,tbu.department,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_major_academic_office,tbu.major academic_office,tbu.major,tbu_base.group_tbu_academic_office,crud,
+access_tbu_major_sys_admin,tbu.major sys_admin read,tbu.major,tbu_base.group_tbu_sys_admin,r,
+access_tbu_major_faculty_leader,tbu.major faculty_leader read own,tbu.major,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_major_accountant,tbu.major accountant read active,tbu.major,tbu_base.group_tbu_accountant,r,"[('active', '=', True)]"
+access_tbu_cohort_academic_office,tbu.cohort academic_office,tbu.cohort,tbu_base.group_tbu_academic_office,crud,
+access_tbu_cohort_sys_admin,tbu.cohort sys_admin read,tbu.cohort,tbu_base.group_tbu_sys_admin,r,
+access_tbu_cohort_faculty_leader,tbu.cohort faculty_leader read active,tbu.cohort,tbu_base.group_tbu_faculty_leader,r,"[('active', '=', True)]"
+access_tbu_cohort_accountant,tbu.cohort accountant read active,tbu.cohort,tbu_base.group_tbu_accountant,r,"[('active', '=', True)]"
+access_tbu_admin_class_academic_office,tbu.admin.class academic_office,tbu.admin.class,tbu_base.group_tbu_academic_office,crud,
+access_tbu_admin_class_sys_admin,tbu.admin.class sys_admin read,tbu.admin.class,tbu_base.group_tbu_sys_admin,r,
+access_tbu_admin_class_faculty_leader,tbu.admin.class faculty_leader read own,tbu.admin.class,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_academic_year_academic_office,tbu.academic.year academic_office,tbu.academic.year,tbu_base.group_tbu_academic_office,crud,
+access_tbu_academic_year_sys_admin,tbu.academic.year sys_admin read,tbu.academic.year,tbu_base.group_tbu_sys_admin,r,
+access_tbu_academic_year_faculty_leader,tbu.academic.year faculty_leader read published,tbu.academic.year,tbu_base.group_tbu_faculty_leader,r,"[('state', 'in', ('open', 'closed'))]"
+access_tbu_academic_year_accountant,tbu.academic.year accountant read published,tbu.academic.year,tbu_base.group_tbu_accountant,r,"[('state', 'in', ('open', 'closed'))]"
+access_tbu_semester_academic_office,tbu.semester academic_office,tbu.semester,tbu_base.group_tbu_academic_office,crud,
+access_tbu_semester_sys_admin,tbu.semester sys_admin read,tbu.semester,tbu_base.group_tbu_sys_admin,r,
+access_tbu_semester_faculty_leader,tbu.semester faculty_leader read published,tbu.semester,tbu_base.group_tbu_faculty_leader,r,"[('state', 'in', ('open', 'closed'))]"
+access_tbu_semester_accountant,tbu.semester accountant read published,tbu.semester,tbu_base.group_tbu_accountant,r,"[('state', 'in', ('open', 'closed'))]"
+access_tbu_room_academic_office,tbu.room academic_office,tbu.room,tbu_base.group_tbu_academic_office,crud,
+access_tbu_room_sys_admin,tbu.room sys_admin read,tbu.room,tbu_base.group_tbu_sys_admin,r,
+access_tbu_room_faculty_leader,tbu.room faculty_leader read active,tbu.room,tbu_base.group_tbu_faculty_leader,r,"[('active', '=', True)]"
+access_tbu_time_slot_academic_office,tbu.time.slot academic_office,tbu.time.slot,tbu_base.group_tbu_academic_office,crud,
+access_tbu_time_slot_sys_admin,tbu.time.slot sys_admin read,tbu.time.slot,tbu_base.group_tbu_sys_admin,r,
+access_tbu_time_slot_faculty_leader,tbu.time.slot faculty_leader read active,tbu.time.slot,tbu_base.group_tbu_faculty_leader,r,"[('active', '=', True)]"
+access_tbu_catalog_import_wizard_academic_office,tbu.catalog.import.wizard academic_office,tbu.catalog.import.wizard,tbu_base.group_tbu_academic_office,crud,"[('create_uid', '=', user.id)]"
+access_tbu_catalog_import_wizard_owner_restriction,tbu.catalog.import.wizard owner restriction,tbu.catalog.import.wizard,,crud,"[('create_uid', '=', user.id)]"
+access_tbu_catalog_import_line_academic_office,tbu.catalog.import.line academic_office,tbu.catalog.import.line,tbu_base.group_tbu_academic_office,crud,"[('wizard_id.create_uid', '=', user.id)]"
+access_tbu_catalog_import_line_owner_restriction,tbu.catalog.import.line owner restriction,tbu.catalog.import.line,,crud,"[('wizard_id.create_uid', '=', user.id)]"

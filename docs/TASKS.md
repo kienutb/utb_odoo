@@ -8,7 +8,7 @@
 | **G00** | Chuẩn bị | Khảo sát Odoo 20 Windows, Python, PostgreSQL & module chuẩn | BOOTSTRAP | A0, A1 | `DONE` | Odoo 20.0-20261217 Community, Py 3.12.3, PG 16.14 Running (`localhost:5432`), đủ 10 core addons & 6 agents/6 skills |
 | **G01** | Chuẩn bị | Chốt ma trận 6 nhóm quyền & Smoke Test `run_test.ps1` | G00 | A0, A1, A4 | `DONE` | Đã chốt ADR-006 + Ma trận 6 nhóm quyền; Smoke Test `tbu_test_smoke` (`install` & `upgrade`) xác nhận PG + `run_test.ps1` OK (`docs/qa/g01_smoke_report.md`) |
 | **P01** | R1 | `tbu_base` (Menu gốc, cấu hình dùng chung, 6 nhóm quyền chuẩn) | G01 | A1–A5 | `DONE` | `install` & `upgrade` PASS (`tbu_base: 12 tests`, `0 failed, 0 error(s)`, `ExitCode: 0`); xem `docs/qa/tbu_base_report.md` & `docs/guides/tbu_base_guide.md` |
-| **P02** | R1 | `tbu_catalog` (Khoa, Bộ môn, Ngành, Khóa, Năm học, Học kỳ, Phòng, Tiết) | P01 | A1–A5 | `TODO` | Import CSV dry-run; `install` & `upgrade` PASS |
+| **P02** | R1 | `tbu_catalog` (Khoa, Bộ môn, Ngành, Khóa, Năm học, Học kỳ, Phòng, Tiết) | P01 | A1–A5 | `DONE` | `install` & `upgrade` PASS (`tbu_catalog: 16 tests`, `0 failed, 0 error(s)`, `ExitCode: 0`); xem `docs/qa/tbu_catalog_report.md` & `docs/guides/tbu_catalog_guide.md` |
 | **P03** | R1 | `tbu_curriculum` (Học phần, CTĐT theo khóa, Tiên quyết/Học trước/Song hành) | P02 | A1–A5 | `TODO` | Chống chu trình đồ thị môn học; `install` & `upgrade` PASS |
 | **P04** | R1 | `tbu_people` (Hồ sơ SV/GV, `res.partner`/`hr.employee`, Portal sandbox) | P02 | A1–A5 | `TODO` | Test cô lập `.with_user()` cho đủ 6 vai trò PASS |
 | **P05** | R1 | `tbu_records` (Sổ kết quả học tập chính thức - Source of Truth) | P03, P04 | A1–A5 | `TODO` | Import điểm lịch sử có đối soát & API tiên quyết PASS |

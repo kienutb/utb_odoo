@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tbu_faculty_list" model="ir.ui.view">
+        <field name="name">tbu.faculty.list</field>
+        <field name="model">tbu.faculty</field>
+        <field name="arch" type="xml">
+            <list string="Khoa">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="short_name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_faculty_form" model="ir.ui.view">
+        <field name="name">tbu.faculty.form</field>
+        <field name="model">tbu.faculty</field>
+        <field name="arch" type="xml">
+            <form string="Khoa">
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="short_name"/>
+                        <field name="email"/>
+                        <field name="phone"/>
+                        <field name="office_location"/>
+                        <field name="description"/>
+                        <field name="active"/>
+                    </group>
+                    <notebook>
+                        <page name="department_ids" string="Bộ môn trực thuộc" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                            <field name="department_ids" readonly="1"/>
+                        </page>
+                        <page name="major_ids" string="Ngành đào tạo" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant">
+                            <field name="major_ids" readonly="1"/>
+                        </page>
+                        <page name="admin_class_ids" string="Lớp hành chính" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                            <field name="admin_class_ids" readonly="1"/>
+                        </page>
+                        <page name="leader_user_ids" string="Lãnh đạo Khoa phụ trách" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office">
+                            <field name="leader_user_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_faculty_search" model="ir.ui.view">
+        <field name="name">tbu.faculty.search</field>
+        <field name="model">tbu.faculty</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_faculty" model="ir.actions.act_window">
+        <field name="name">Khoa</field>
+        <field name="res_model">tbu.faculty</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_faculty_search"/>
+    </record>
+
+    <record id="view_tbu_department_list" model="ir.ui.view">
+        <field name="name">tbu.department.list</field>
+        <field name="model">tbu.department</field>
+        <field name="arch" type="xml">
+            <list string="Bộ môn">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="faculty_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_department_form" model="ir.ui.view">
+        <field name="name">tbu.department.form</field>
+        <field name="model">tbu.department</field>
+        <field name="arch" type="xml">
+            <form string="Bộ môn">
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="faculty_id"/>
+                        <field name="description"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_department_search" model="ir.ui.view">
+        <field name="name">tbu.department.search</field>
+        <field name="model">tbu.department</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_faculty_id" string="Khoa" context="{'group_by': 'faculty_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_department" model="ir.actions.act_window">
+        <field name="name">Bộ môn</field>
+        <field name="res_model">tbu.department</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_department_search"/>
+    </record>
+
+    <record id="view_tbu_major_list" model="ir.ui.view">
+        <field name="name">tbu.major.list</field>
+        <field name="model">tbu.major</field>
+        <field name="arch" type="xml">
+            <list string="Ngành đào tạo">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="faculty_id"/>
+                <field name="department_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+                <field name="degree_level"/>
+                <field name="training_type"/>
+                <field name="standard_duration_years"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_major_form" model="ir.ui.view">
+        <field name="name">tbu.major.form</field>
+        <field name="model">tbu.major</field>
+        <field name="arch" type="xml">
+            <form string="Ngành đào tạo">
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="faculty_id"/>
+                        <field name="department_id" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader" domain="[('faculty_id', '=', faculty_id)]"/>
+                        <field name="degree_level"/>
+                        <field name="training_type"/>
+                        <field name="standard_duration_years"/>
+                        <field name="description"/>
+                        <field name="active"/>
+                    </group>
+                    <notebook>
+                        <page name="admin_class_ids" string="Lớp hành chính" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                            <field name="admin_class_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_major_search" model="ir.ui.view">
+        <field name="name">tbu.major.search</field>
+        <field name="model">tbu.major</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_faculty_id" string="Khoa" context="{'group_by': 'faculty_id'}"/>
+                    <filter name="group_degree_level" string="Trình độ" context="{'group_by': 'degree_level'}"/>
+                    <filter name="group_training_type" string="Hình thức đào tạo" context="{'group_by': 'training_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_major" model="ir.actions.act_window">
+        <field name="name">Ngành đào tạo</field>
+        <field name="res_model">tbu.major</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_major_search"/>
+    </record>
+
+    <record id="view_tbu_cohort_list" model="ir.ui.view">
+        <field name="name">tbu.cohort.list</field>
+        <field name="model">tbu.cohort</field>
+        <field name="arch" type="xml">
+            <list string="Khóa tuyển sinh">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="admission_year"/>
+                <field name="expected_graduation_year"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_cohort_form" model="ir.ui.view">
+        <field name="name">tbu.cohort.form</field>
+        <field name="model">tbu.cohort</field>
+        <field name="arch" type="xml">
+            <form string="Khóa tuyển sinh">
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="admission_year"/>
+                        <field name="expected_graduation_year"/>
+                        <field name="note"/>
+                        <field name="active"/>
+                    </group>
+                    <notebook>
+                        <page name="admin_class_ids" string="Lớp hành chính" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader">
+                            <field name="admin_class_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_cohort_search" model="ir.ui.view">
+        <field name="name">tbu.cohort.search</field>
+        <field name="model">tbu.cohort</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_cohort" model="ir.actions.act_window">
+        <field name="name">Khóa tuyển sinh</field>
+        <field name="res_model">tbu.cohort</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_cohort_search"/>
+    </record>
+
+    <record id="view_tbu_admin_class_list" model="ir.ui.view">
+        <field name="name">tbu.admin.class.list</field>
+        <field name="model">tbu.admin.class</field>
+        <field name="arch" type="xml">
+            <list string="Lớp hành chính">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="cohort_id"/>
+                <field name="major_id"/>
+                <field name="faculty_id"/>
+                <field name="expected_size"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tbu_admin_class_form" model="ir.ui.view">
+        <field name="name">tbu.admin.class.form</field>
+        <field name="model">tbu.admin.class</field>
+        <field name="arch" type="xml">
+            <form string="Lớp hành chính">
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="cohort_id"/>
+                        <field name="major_id"/>
+                        <field name="faculty_id"/>
+                        <field name="expected_size"/>
+                        <field name="note"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tbu_admin_class_search" model="ir.ui.view">
+        <field name="name">tbu.admin.class.search</field>
+        <field name="model">tbu.admin.class</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_cohort_id" string="Khóa tuyển sinh" context="{'group_by': 'cohort_id'}"/>
+                    <filter name="group_faculty_id" string="Khoa" context="{'group_by': 'faculty_id'}"/>
+                    <filter name="group_major_id" string="Ngành đào tạo" context="{'group_by': 'major_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tbu_admin_class" model="ir.actions.act_window">
+        <field name="name">Lớp hành chính</field>
+        <field name="res_model">tbu.admin.class</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tbu_admin_class_search"/>
+    </record>
+</odoo>

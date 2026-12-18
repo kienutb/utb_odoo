@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tbu_catalog_root" name="Danh mục Đào tạo" parent="tbu_base.menu_tbu_root"
+              sequence="20" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+
+    <menuitem id="menu_tbu_catalog_organization" name="Tổ chức &amp; Đào tạo" parent="menu_tbu_catalog_root"
+              sequence="10" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+    <menuitem id="menu_tbu_faculty" name="Khoa" parent="menu_tbu_catalog_organization"
+              action="action_tbu_faculty" sequence="10" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+    <menuitem id="menu_tbu_department" name="Bộ môn" parent="menu_tbu_catalog_organization"
+              action="action_tbu_department" sequence="20" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+    <menuitem id="menu_tbu_major" name="Ngành đào tạo" parent="menu_tbu_catalog_organization"
+              action="action_tbu_major" sequence="30" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+    <menuitem id="menu_tbu_cohort" name="Khóa tuyển sinh" parent="menu_tbu_catalog_organization"
+              action="action_tbu_cohort" sequence="40" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+    <menuitem id="menu_tbu_admin_class" name="Lớp hành chính" parent="menu_tbu_catalog_organization"
+              action="action_tbu_admin_class" sequence="50" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+
+    <menuitem id="menu_tbu_catalog_facility" name="Thời gian &amp; Cơ sở vật chất" parent="menu_tbu_catalog_root"
+              sequence="20" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+    <menuitem id="menu_tbu_academic_year" name="Năm học" parent="menu_tbu_catalog_facility"
+              action="action_tbu_academic_year" sequence="60" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+    <menuitem id="menu_tbu_semester" name="Học kỳ" parent="menu_tbu_catalog_facility"
+              action="action_tbu_semester" sequence="70" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader,tbu_base.group_tbu_accountant"/>
+    <menuitem id="menu_tbu_room" name="Phòng học" parent="menu_tbu_catalog_facility"
+              action="action_tbu_room" sequence="80" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+    <menuitem id="menu_tbu_time_slot" name="Khung tiết học" parent="menu_tbu_catalog_facility"
+              action="action_tbu_time_slot" sequence="90" groups="tbu_base.group_tbu_sys_admin,tbu_base.group_tbu_academic_office,tbu_base.group_tbu_faculty_leader"/>
+
+    <menuitem id="menu_tbu_catalog_tools" name="Tiện ích Import" parent="menu_tbu_catalog_root"
+              sequence="90" groups="tbu_base.group_tbu_academic_office"/>
+    <menuitem id="menu_tbu_catalog_import_wizard" name="Import CSV Danh mục" parent="menu_tbu_catalog_tools"
+              sequence="95" action="action_tbu_catalog_import_wizard" groups="tbu_base.group_tbu_academic_office"/>
+</odoo>
