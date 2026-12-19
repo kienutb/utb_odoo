@@ -46,12 +46,18 @@ class TbuFinancePortalController(TbuPortalController):
         due_dec = quantize_money(due_invoice_dec - due_credit_dec, dp)
         paid_dec = quantize_money(net_dec - due_dec, dp)
         return {
-            'finance_invoice_count': len(moves),
-            'finance_total_billed': float(quantize_money(billed_dec, dp)),
-            'finance_total_credit': float(quantize_money(credit_dec, dp)),
-            'finance_total_net': float(net_dec),
-            'finance_total_due': float(due_dec),
-            'finance_total_paid': float(paid_dec),
+            'billed': float(quantize_money(billed_dec, dp)),
+            'credit': float(quantize_money(credit_dec, dp)),
+            'net': float(net_dec),
+            'due': float(due_dec),
+            'paid': float(paid_dec),
+        }
+
+    def _compute_currency_summaries(self, moves, fallback_currency):
+        by_currency = moves.grouped('currency_id') or {fallback_currency: moves}
+        return {
+            currency: self._compute_move_summary(currency_moves, currency)
+            for currency, currency_moves in by_currency.items()
         }
 
     def _prepare_tbu_student_portal_values(
@@ -65,13 +71,11 @@ class TbuFinancePortalController(TbuPortalController):
             ('move_type', 'in', ('out_invoice', 'out_refund')),
             ('state', '=', 'posted'),
         ])
-        finance_currency = posted_moves[:1].currency_id or request.env.company.currency_id
-        summary = self._compute_move_summary(posted_moves, finance_currency)
         values.update(
-            finance_invoice_count=summary['finance_invoice_count'],
-            finance_total_net=summary['finance_total_net'],
-            finance_total_due=summary['finance_total_due'],
-            finance_currency=finance_currency,
+            finance_invoice_count=len(posted_moves),
+            finance_summaries=self._compute_currency_summaries(
+                posted_moves, request.env.company.currency_id,
+            ),
         )
         return values
 
@@ -123,8 +127,7 @@ class TbuFinancePortalController(TbuPortalController):
             order='semester_code desc, id asc',
         )
 
-        currency = moves[:1].currency_id or all_posted_moves[:1].currency_id or request.env.company.currency_id
-        filtered_summary = self._compute_move_summary(moves, currency)
+        fallback_currency = all_posted_moves[:1].currency_id or request.env.company.currency_id
 
         values = self._prepare_tbu_student_portal_values(
             student,
@@ -138,13 +141,8 @@ class TbuFinancePortalController(TbuPortalController):
             selected_semester_code=selected_semester_code,
             payment_state_labels=PAYMENT_STATE_LABELS,
             charge_type_labels=CHARGE_TYPE_LABELS,
-            finance_filtered_currency=currency,
-            finance_filtered_count=filtered_summary['finance_invoice_count'],
-            finance_filtered_billed=filtered_summary['finance_total_billed'],
-            finance_filtered_credit=filtered_summary['finance_total_credit'],
-            finance_filtered_net=filtered_summary['finance_total_net'],
-            finance_filtered_due=filtered_summary['finance_total_due'],
-            finance_filtered_paid=filtered_summary['finance_total_paid'],
+            finance_filtered_count=len(moves),
+            finance_filtered_summaries=self._compute_currency_summaries(moves, fallback_currency),
         )
         return request.render('tbu_finance.portal_tbu_student_finance', values)
 

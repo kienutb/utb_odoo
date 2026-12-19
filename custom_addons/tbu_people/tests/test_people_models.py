@@ -114,6 +114,23 @@ class TestPeopleModels(PeopleCase):
         with self.assertRaises(ValidationError):
             self.create_student('SV-BAD-ADM2', date_of_birth='2005-05-10', admission_date='2005-05-09')
 
+    def test_archive_student_with_active_portal_user(self):
+        user = self.new_role_user('student', '_archive')
+        student = self.create_student(
+            'SV-ARCHIVE', partner_id=user.partner_id.id, user_id=user.id,
+        )
+        portal_user = user.with_user(user)
+
+        self.assertEqual(portal_user._get_tbu_student().id, student.id)
+        student.write({'active': False})
+        self.assertFalse(student.active)
+        self.assertTrue(user.active)
+        self.assertTrue(user.partner_id.active)
+        self.assertFalse(portal_user._get_tbu_student())
+
+        student.write({'active': True})
+        self.assertEqual(portal_user._get_tbu_student().id, student.id)
+
     def test_02_org_consistency_and_admin_class(self):
         """TC-PPL-02: Faculty/department/major/cohort/class consistency & tbu.admin.class extension."""
         # Student class mismatch on major or cohort -> ValidationError.

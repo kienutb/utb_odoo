@@ -327,3 +327,44 @@ class TestTbuFinancePortal(HttpCase):
             resp = self.url_open(path, allow_redirects=False)
             self.assertIn(resp.status_code, (302, 303), path)
             self.assertIn('/web/login', resp.headers.get('Location', ''), path)
+
+    def test_12_portal_summarizes_each_invoice_currency_separately(self):
+        foreign_invoice = self.env(user=self.accountant)['account.move'].create({
+            'move_type': 'out_invoice',
+            'company_id': self.company.id,
+            'partner_id': self.student_a.partner_id.id,
+            'journal_id': self.sale_journal.id,
+            'currency_id': self.usd.id,
+            'invoice_date': self.credit_semester.start_date,
+            'tbu_student_id': self.student_a.id,
+            'tbu_semester_id': self.credit_semester.id,
+            'invoice_line_ids': [Command.create({
+                'name': 'FINPRT-USD',
+                'quantity': 1.0,
+                'price_unit': 127.45,
+                'account_id': self.income_account.id,
+                'tax_ids': [Command.clear()],
+            })],
+        })
+        foreign_invoice.action_post()
+
+        def amounts(root, currency):
+            return root.xpath(
+                './/*[@data-currency=$currency]//span[@class="oe_currency_value"]/text()',
+                currency=currency,
+            )
+
+        self._login(self.student_user_a)
+        dashboard = html.fromstring(self._get('/my/tbu/student', 200).text)
+        card = dashboard.get_element_by_id('tbu_portal_student_card_finance')
+        self.assertEqual(amounts(card, 'USD'), ['127.45', '127.45'])
+        self.assertEqual(amounts(card, 'VND'), ['1,000,000', '1,500,000'])
+
+        finance = html.fromstring(self._get('/my/tbu/student/finance', 200).text)
+        self.assertEqual(amounts(finance, 'USD'), ['127.45', '0.00', '0.00', '127.45'])
+        self.assertEqual(amounts(finance, 'VND'), ['1,800,000', '300,000', '500,000', '1,000,000'])
+
+        path = f'/my/tbu/student/finance?semester_code={self.semester.code}'
+        filtered = html.fromstring(self._get(path, 200).text)
+        self.assertEqual(amounts(filtered, 'USD'), [])
+        self.assertEqual(amounts(filtered, 'VND'), ['1,500,000', '0', '500,000', '1,000,000'])

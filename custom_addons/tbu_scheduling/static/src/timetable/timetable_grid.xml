@@ -351,40 +351,39 @@
     </t>
 
     <t t-name="tbu_scheduling.TimetableCard">
-        <div
-            role="button"
-            tabindex="0"
+        <button
+            type="button"
             t-att-class="this.getCardClasses(entry)"
             t-att-title="this.formatEntryTitle(entry)"
             t-on-click="() => this.onClickEntry(entry)"
         >
-            <div class="tbu_tt_card_header d-flex justify-content-between align-items-start gap-1">
+            <span class="tbu_tt_card_header d-flex justify-content-between align-items-start gap-1">
                 <span class="tbu_tt_course_code fw-bold" t-out="entry.course_code"/>
                 <span t-att-class="this.getBadgeClasses(entry)" t-out="this.getStateLabel(entry.section_state)"/>
-            </div>
-            <div class="tbu_tt_course_name" t-out="entry.course_name"/>
-            <div class="tbu_tt_meta">
-                <div>
+            </span>
+            <span class="tbu_tt_course_name" t-out="entry.course_name"/>
+            <span class="tbu_tt_meta">
+                <span>
                     <i class="oi oi-fw me-1" data-icon="tag"/>
                     <t t-out="entry.section_code"/>
-                </div>
-                <div t-if="entry.room_code">
+                </span>
+                <span t-if="entry.room_code">
                     <i class="oi oi-fw me-1" data-icon="location_on"/>
                     <t t-out="entry.room_code"/>
-                </div>
-                <div t-if="entry.lecturer_name">
+                </span>
+                <span t-if="entry.lecturer_name">
                     <i class="oi oi-fw me-1" data-icon="person"/>
                     <t t-out="entry.lecturer_name"/>
-                </div>
-                <div t-if="entry.slot_label" class="tbu_tt_slot_meta">
+                </span>
+                <span t-if="entry.slot_label" class="tbu_tt_slot_meta">
                     <i class="oi oi-fw me-1" data-icon="schedule"/>
                     <t t-out="entry.slot_label"/>
-                </div>
-                <div class="tbu_tt_capacity">
+                </span>
+                <span class="tbu_tt_capacity">
                     <i class="oi oi-fw me-1" data-icon="group"/>
                     <t t-out="entry.enrolled_count"/> / <t t-out="entry.max_capacity"/>
-                </div>
-            </div>
-        </div>
+                </span>
+            </span>
+        </button>
     </t>
 </templates>

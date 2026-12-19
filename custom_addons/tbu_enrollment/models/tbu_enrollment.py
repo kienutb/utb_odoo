@@ -454,7 +454,7 @@ class TbuEnrollment(models.Model):
         if isinstance(value, models.BaseModel):
             if value._name != model_name or len(value) != 1:
                 raise ValidationError(error_msg)
-            return value
+            return self.env[model_name].browse(value.id)
         if isinstance(value, bool) or value is None or value == '':
             raise ValidationError(error_msg)
         try:
@@ -463,10 +463,11 @@ class TbuEnrollment(models.Model):
             raise ValidationError(error_msg) from exc
         if rec_id <= 0:
             raise ValidationError(error_msg)
-        rec = self.env[model_name].browse(rec_id)
-        if not rec.sudo().exists():
-            raise ValidationError(error_msg)
-        return rec
+        return self.env[model_name].browse(rec_id)
+
+    @api.model
+    def _find_readable_record(self, record):
+        return record.with_context(active_test=False).search([('id', '=', record.id)], limit=1)
 
     @api.model
     def _authorize_student_mutation(self, student, allow_override=False, override_msg=None):
@@ -478,22 +479,13 @@ class TbuEnrollment(models.Model):
             raise AccessError(_('Bạn không có quyền thực hiện thao tác đăng ký học phần.'))
         if allow_override:
             raise AccessError(override_msg or _('Chỉ Phòng Đào tạo mới được phép thực hiện thao tác đặc cách.'))
-        student.check_access('read')
-        if student.user_id != self.env.user or not student.active:
+        if student != self.env.user.with_env(self.env)._get_tbu_student():
             raise AccessError(_('Sinh viên chỉ được phép thao tác đăng ký học phần cho chính mình.'))
         return False
 
     @api.model
-    def _resolve_period_for_registration(self, student_sudo, semester_sudo, period_arg, now):
+    def _resolve_period_for_registration(self, student_sudo, semester_sudo, now):
         PeriodSudo = self.env['tbu.enrollment.period'].sudo()
-        if period_arg not in (None, False, ''):
-            period = self._resolve_single_record(
-                'tbu.enrollment.period', period_arg, _('Đợt đăng ký tín chỉ không hợp lệ.'),
-            ).sudo()
-            if not period.exists():
-                raise ValidationError(_('Đợt đăng ký tín chỉ không tồn tại.'))
-            return period
-
         candidates = PeriodSudo.search([
             ('semester_id', '=', semester_sudo.id),
             ('state', '=', 'open'),
@@ -662,33 +654,44 @@ class TbuEnrollment(models.Model):
             allow_override=allow_override,
             override_msg=_('Chỉ Phòng Đào tạo mới được phép truyền allow_override=True.'),
         )
+        if not self._find_readable_record(student):
+            raise ValidationError(_('Hồ sơ sinh viên không tồn tại.'))
         key = self._validate_idempotency_key(idempotency_key)
 
-        env_sudo = self.env(su=True)
+        explicit_period = self.env['tbu.enrollment.period']
+        if period not in (None, False, ''):
+            explicit_period = self._resolve_single_record(
+                'tbu.enrollment.period', period, _('Đợt đăng ký tín chỉ không hợp lệ.'),
+            )
+
+        section_visible = self._find_readable_record(section)
+        period_visible = not explicit_period or self._find_readable_record(explicit_period)
+        if not section_visible or not period_visible:
+            if key:
+                # A caller can replay their own registration after its section or period closes.
+                existing = self.sudo().search([
+                    ('student_id', '=', student.id),
+                    ('section_id', '=', section.id),
+                    ('idempotency_key', '=', key),
+                ], limit=1)
+                if existing and (not explicit_period or existing.period_id.id == explicit_period.id):
+                    return existing.with_env(self.env)
+            if not section_visible:
+                raise ValidationError(_('Lớp học phần không hợp lệ.'))
+            raise ValidationError(_('Đợt đăng ký tín chỉ không hợp lệ.'))
+
+        EnrollmentSudo = self.sudo()
         student_sudo = student.sudo()
         section_sudo = section.sudo()
-        if not student_sudo.exists():
-            raise ValidationError(_('Hồ sơ sinh viên không tồn tại.'))
-        if not section_sudo.exists():
-            raise ValidationError(_('Lớp học phần không tồn tại.'))
-
+        drop_sudo = drop_target.sudo() if drop_target is not None else EnrollmentSudo.browse()
         now = fields.Datetime.now()
-        if drop_target is not None:
-            drop_sudo = drop_target.sudo()
-            if not drop_sudo.exists():
-                raise ValidationError(_('Bản ghi đăng ký cũ không tồn tại.'))
-            period_sudo = drop_sudo.period_id if period in (None, False, '') else self._resolve_period_for_registration(
-                student_sudo, section_sudo.semester_id, period, now,
-            )
-            lock_sections = drop_sudo.section_id | section_sudo
+        if explicit_period:
+            period_sudo = explicit_period.sudo()
+        elif drop_sudo:
+            period_sudo = drop_sudo.period_id
         else:
-            drop_sudo = env_sudo['tbu.enrollment']
-            period_sudo = self._resolve_period_for_registration(
-                student_sudo, section_sudo.semester_id, period, now,
-            )
-            lock_sections = section_sudo
-
-        EnrollmentSudo = env_sudo['tbu.enrollment']
+            period_sudo = self._resolve_period_for_registration(student_sudo, section_sudo.semester_id, now)
+        lock_sections = drop_sudo.section_id | section_sudo
 
         with lock_enrollment_resources(self.env, student_sudo, lock_sections) as deltas:
             if key:
@@ -796,7 +799,7 @@ class TbuEnrollment(models.Model):
                         if conflict['section_a_id'] == section_sudo.id
                         else conflict['section_a_id']
                     )
-                    other_sec = env_sudo['tbu.class.section'].browse(other_id)
+                    other_sec = EnrollmentSudo.env['tbu.class.section'].browse(other_id)
                     day_label = dict(WEEKDAYS).get(conflict['day_of_week'], conflict['day_of_week'])
                     raise ValidationError(_(
                         'Trùng thời khóa biểu với lớp %(other)s vào %(day)s.',
@@ -858,10 +861,12 @@ class TbuEnrollment(models.Model):
                 raise AccessError(_('Bạn không có quyền rút học phần.'))
             if ignore_min_credits:
                 raise AccessError(_('Chỉ Phòng Đào tạo mới được bỏ qua kiểm tra tín chỉ tối thiểu khi rút học phần.'))
-            target.check_access('read')
-            target.student_id.check_access('read')
-            if target.student_id.user_id != self.env.user:
-                raise AccessError(_('Sinh viên chỉ được rút học phần của chính mình.'))
+        if not self._find_readable_record(target):
+            if is_su or is_office:
+                raise ValidationError(_('Bản ghi đăng ký không hợp lệ.'))
+            raise AccessError(_('Sinh viên chỉ được rút học phần của chính mình.'))
+        if not (is_su or is_office):
+            self._authorize_student_mutation(target.student_id)
 
         target_sudo = target.sudo()
         student_sudo = target_sudo.student_id
@@ -903,18 +908,17 @@ class TbuEnrollment(models.Model):
     @api.model
     def swap_section(self, old_enrollment, new_section, idempotency_key=None):
         old_enr = self._resolve_single_record('tbu.enrollment', old_enrollment, _('Bản ghi đăng ký cũ không hợp lệ.'))
-        if not self.env.su and not self.env.user.has_group(OFFICE):
-            if not self.env.user.has_group('tbu_base.group_tbu_student'):
-                raise AccessError(_('Bạn không có quyền đổi lớp học phần.'))
-            old_enr.check_access('read')
-            student = old_enr.student_id
-        else:
-            student = old_enr.sudo().student_id
+        is_staff = self.env.su or self.env.user.has_group(OFFICE)
+        if not is_staff and not self.env.user.has_group('tbu_base.group_tbu_student'):
+            raise AccessError(_('Bạn không có quyền đổi lớp học phần.'))
+        if not self._find_readable_record(old_enr):
+            if is_staff:
+                raise ValidationError(_('Bản ghi đăng ký cũ không hợp lệ.'))
+            raise AccessError(_('Sinh viên chỉ được đổi lớp học phần của chính mình.'))
 
         return self._execute_register(
-            student=student,
+            student=old_enr.student_id,
             section=new_section,
-            period=old_enr.sudo().period_id,
             idempotency_key=idempotency_key,
             allow_override=False,
             drop_target=old_enr,
@@ -965,9 +969,11 @@ class TbuEnrollment(models.Model):
     def get_student_enrollments(self, student, semester=None, states=('enrolled',)):
         self.check_access('read')
         student = self._resolve_single_record('tbu.student', student, _('Sinh viên không hợp lệ.'))
-        student.check_access('read')
-        if not self.env.su and self.env.user.has_group('tbu_base.group_tbu_student') and student.user_id != self.env.user:
+        if not self._find_readable_record(student):
             raise AccessError(_('Chỉ được xem danh sách đăng ký của chính mình.'))
+        if not self.env.su and self.env.user.has_group('tbu_base.group_tbu_student'):
+            if student != self.env.user.with_env(self.env)._get_tbu_student():
+                raise AccessError(_('Chỉ được xem danh sách đăng ký của chính mình.'))
 
         domain = [('student_id', '=', student.id)]
         if states:
@@ -1029,9 +1035,11 @@ class TbuEnrollment(models.Model):
         """Tổng hợp dữ liệu an toàn cho màn hình Đăng ký tín chỉ Portal Sinh viên."""
         self.check_access('read')
         student = self._resolve_single_record('tbu.student', student, _('Sinh viên không hợp lệ.'))
-        student.check_access('read')
-        if not self.env.su and self.env.user.has_group('tbu_base.group_tbu_student') and student.user_id != self.env.user:
+        if not self._find_readable_record(student):
             raise AccessError(_('Chỉ được xem cổng đăng ký của chính mình.'))
+        if not self.env.su and self.env.user.has_group('tbu_base.group_tbu_student'):
+            if student != self.env.user.with_env(self.env)._get_tbu_student():
+                raise AccessError(_('Chỉ được xem cổng đăng ký của chính mình.'))
 
         student_sudo = student.sudo()
         now = fields.Datetime.now()

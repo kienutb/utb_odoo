@@ -3,7 +3,7 @@ from datetime import timedelta
 from psycopg2 import IntegrityError
 
 from odoo import Command, fields
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -116,6 +116,15 @@ class TestGradingOracle(GradingCase):
             qc_alt.unlink()
         # Sau khi archive QC-ALT, K26 fallback về QC-2021
         self.assertEqual(Policy.resolve_policy(student=self.student_k26, semester=self.sem_k26), self.policy_qc_2021)
+
+    def test_policy_resolution_requires_semester_read_access(self):
+        policy = self.env['tbu.grading.policy'].with_user(self.lecturer_user_a)
+        with self.assertRaises(AccessError):
+            policy.resolve_policy(semester=self.sem1)
+        self.assertEqual(
+            policy.resolve_policy(target_date=self.sem1.start_date),
+            self.policy_qc_2021,
+        )
 
     def test_02_rounding_and_scale_boundaries_oracle_01_to_08(self):
         """TC-GRD-02: Làm tròn Decimal ROUND_HALF_UP & biên thang điểm (ORACLE-01..ORACLE-08)."""

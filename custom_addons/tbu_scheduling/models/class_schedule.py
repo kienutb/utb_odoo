@@ -412,6 +412,14 @@ class ClassSchedule(models.Model):
             else self.search(filtered_domain, order='day_of_week asc, start_minute asc, start_date asc, id asc')
         )
 
+        if filter_by_week:
+            # A recurring schedule can overlap the week without occurring on its weekday.
+            schedules = schedules.filtered(
+                lambda schedule: schedule.start_date
+                <= week_start_date + timedelta(days=int(schedule.day_of_week) - 1)
+                <= schedule.end_date
+            )
+
         # Build filter options: full master data for Office/SysAdmin, Safe-Label derived for Faculty Leader.
         if can_read_rooms and can_read_room_m2o:
             rooms_rs = room_model.search([('active', '=', True)], order='building asc, code asc, id asc')

@@ -529,6 +529,33 @@ class TestAutoScheduleAndGrid(SchedulingCase):
         )
         self.assertEqual({e['id'] for e in data_fac['entries']}, {sched_other.id})
 
+    def test_12c_grid_week_respects_occurrence_dates(self):
+        """TC-SCH-12(c): include only weekdays within each schedule's effective dates."""
+        week_start = date(2040, 2, 6)
+        friday = week_start + timedelta(days=4)
+        previous_sunday = week_start - timedelta(days=1)
+        next_monday = week_start + timedelta(days=7)
+
+        starts_friday = self.make_schedule(
+            self.make_section('GR-START-FRI'), day_of_week='1',
+            start_date=friday, end_date=next_monday,
+        )
+        ends_friday = self.make_schedule(
+            self.make_section('GR-END-FRI'), day_of_week='7',
+            start_date=previous_sunday, end_date=friday,
+        )
+
+        for week_date, expected_ids in (
+            (previous_sunday, {ends_friday.id}),
+            (week_start, set()),
+            (next_monday, {starts_friday.id}),
+        ):
+            with self.subTest(week_date=week_date):
+                data = self.schedules.get_timetable_grid_data(
+                    semester_id=self.semester.id, week_date=week_date,
+                )
+                self.assertEqual({entry['id'] for entry in data['entries']}, expected_ids)
+
     def test_12b_grid_data_8_profiles_and_safe_labels(self):
         """TC-SCH-12(b): full 8-profile RBAC and Safe-Label fallback for faculty_leader."""
         # Section in leader's faculty taught by a lecturer from OTHER faculty.

@@ -277,15 +277,18 @@ class TbuStudent(models.Model):
         if {'name', 'student_code', 'active'} & vals.keys():
             for student in self:
                 if student.partner_id:
+                    partner = student.partner_id.sudo()
                     partner_vals = {}
                     if 'name' in vals:
                         partner_vals['name'] = student.name
                     if 'student_code' in vals:
                         partner_vals['ref'] = student.student_code
                     if 'active' in vals:
-                        partner_vals['active'] = student.active
+                        # Odoo requires the contact of an active account to remain active.
+                        if student.active or not partner.user_ids.filtered('active'):
+                            partner_vals['active'] = student.active
                     if partner_vals:
-                        student.partner_id.sudo().write(partner_vals)
+                        partner.write(partner_vals)
         return result
 
     def _transition_academic_status(self, allowed_sources, target_status, error_message):

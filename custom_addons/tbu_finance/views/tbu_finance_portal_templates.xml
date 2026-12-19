@@ -37,21 +37,30 @@
                 <a id="tbu_portal_student_card_finance" href="/my/tbu/student/finance"
                    class="card shadow-sm border-0 h-100 text-decoration-none">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <span class="h5 mb-0">Học phí &amp; Công nợ</span>
-                            <span t-attf-class="badge #{'text-bg-danger' if (finance_total_due or 0.0) &gt; 0 else 'text-bg-success'}">
-                                Còn nợ:
-                                <t t-out="finance_total_due or 0.0"
-                                   t-options="{'widget': 'monetary', 'display_currency': finance_currency}"/>
-                            </span>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span t-foreach="finance_summaries" t-as="currency"
+                                      t-att-data-currency="currency.name"
+                                      t-attf-class="badge #{'text-bg-danger' if finance_summaries[currency]['due'] &gt; 0 else 'text-bg-success'}">
+                                    Còn nợ:
+                                    <t t-out="finance_summaries[currency]['due']"
+                                       t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                    <t t-if="len(finance_summaries) &gt; 1" t-out="currency.name"/>
+                                </span>
+                            </div>
                         </div>
                         <p class="text-body-secondary mb-1">
                             Đã phát hành <strong t-out="finance_invoice_count or 0"/> hóa đơn / phiếu ghi có.
                         </p>
                         <div class="small text-body-secondary">
                             Tổng công nợ ròng:
-                            <strong t-out="finance_total_net or 0.0"
-                                    t-options="{'widget': 'monetary', 'display_currency': finance_currency}"/>
+                            <span t-foreach="finance_summaries" t-as="currency" t-att-data-currency="currency.name">
+                                <t t-if="not currency_first"> · </t>
+                                <strong t-out="finance_summaries[currency]['net']"
+                                        t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                <t t-if="len(finance_summaries) &gt; 1" t-out="currency.name"/>
+                            </span>
                         </div>
                     </div>
                 </a>
@@ -77,14 +86,17 @@
                 </form>
             </div>
 
-            <section class="row g-3 mb-4">
+            <section t-foreach="finance_filtered_summaries" t-as="currency"
+                     t-att-data-currency="currency.name" class="row g-3 mb-4">
+                <t t-set="summary" t-value="finance_filtered_summaries[currency]"/>
+                <h2 t-if="len(finance_filtered_summaries) &gt; 1" class="col-12 h5 mb-0" t-out="currency.name"/>
                 <div class="col-6 col-md-3">
                     <div class="card shadow-sm border-0 h-100">
                         <div class="card-body">
                             <div class="small text-body-secondary">Tổng học phí đã phát hành</div>
                             <div class="h5 mb-0"
-                                 t-out="finance_filtered_billed or 0.0"
-                                 t-options="{'widget': 'monetary', 'display_currency': finance_filtered_currency}"/>
+                                 t-out="summary['billed']"
+                                 t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                         </div>
                     </div>
                 </div>
@@ -93,8 +105,8 @@
                         <div class="card-body">
                             <div class="small text-body-secondary">Điều chỉnh / Ghi có</div>
                             <div class="h5 mb-0 text-info"
-                                 t-out="finance_filtered_credit or 0.0"
-                                 t-options="{'widget': 'monetary', 'display_currency': finance_filtered_currency}"/>
+                                 t-out="summary['credit']"
+                                 t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                         </div>
                     </div>
                 </div>
@@ -103,8 +115,8 @@
                         <div class="card-body">
                             <div class="small text-body-secondary">Đã thanh toán</div>
                             <div class="h5 mb-0 text-success"
-                                 t-out="finance_filtered_paid or 0.0"
-                                 t-options="{'widget': 'monetary', 'display_currency': finance_filtered_currency}"/>
+                                 t-out="summary['paid']"
+                                 t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                         </div>
                     </div>
                 </div>
@@ -112,9 +124,9 @@
                     <div class="card shadow-sm border-0 h-100">
                         <div class="card-body">
                             <div class="small text-body-secondary">Còn phải nộp</div>
-                            <div t-attf-class="h5 mb-0 #{'text-danger' if (finance_filtered_due or 0.0) &gt; 0 else 'text-success'}"
-                                 t-out="finance_filtered_due or 0.0"
-                                 t-options="{'widget': 'monetary', 'display_currency': finance_filtered_currency}"/>
+                            <div t-attf-class="h5 mb-0 #{'text-danger' if summary['due'] &gt; 0 else 'text-success'}"
+                                 t-out="summary['due']"
+                                 t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                         </div>
                     </div>
                 </div>

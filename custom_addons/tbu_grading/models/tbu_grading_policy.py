@@ -396,17 +396,20 @@ class TbuGradingPolicy(models.Model):
         if isinstance(value, models.BaseModel):
             if value._name != model_name or len(value) != 1:
                 raise ValidationError(error_msg)
-            return value
-        try:
-            rec_id = int(value)
-        except (TypeError, ValueError) as exc:
-            raise ValidationError(error_msg) from exc
+            rec_id = value.id
+        else:
+            try:
+                rec_id = int(value)
+            except (TypeError, ValueError) as exc:
+                raise ValidationError(error_msg) from exc
         if rec_id <= 0:
             raise ValidationError(error_msg)
-        rec = self.env[model_name].browse(rec_id)
-        if not rec.sudo().exists():
+        record = self.env[model_name].with_context(active_test=False).search(
+            [('id', '=', rec_id)], limit=1,
+        )
+        if not record:
             raise ValidationError(error_msg)
-        return rec
+        return record
 
     @api.model
     def resolve_policy(self, student=None, semester=None, target_date=None):
@@ -414,21 +417,8 @@ class TbuGradingPolicy(models.Model):
         student_rec = self._resolve_optional_arg('tbu.student', student, _('Sinh viên không hợp lệ.'))
         semester_rec = self._resolve_optional_arg('tbu.semester', semester, _('Học kỳ không hợp lệ.'))
 
-        cohort_id = False
-        if student_rec:
-            if not self.env.su:
-                student_rec.check_access('read')
-            student_sudo = student_rec.sudo().exists()
-            if not student_sudo:
-                raise ValidationError(_('Sinh viên không tồn tại.'))
-            cohort_id = student_sudo.cohort_id.id
-
-        semester_start = False
-        if semester_rec:
-            semester_sudo = semester_rec.sudo().exists()
-            if not semester_sudo:
-                raise ValidationError(_('Học kỳ không tồn tại.'))
-            semester_start = semester_sudo.start_date
+        cohort_id = student_rec.sudo().cohort_id.id if student_rec else False
+        semester_start = semester_rec.start_date if semester_rec else False
 
         if target_date:
             check_date = fields.Date.to_date(target_date)

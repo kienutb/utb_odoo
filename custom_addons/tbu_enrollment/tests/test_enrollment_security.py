@@ -220,6 +220,13 @@ class TestEnrollmentSecurity(EnrollmentCase):
         with self.assertRaises(AccessError):
             StuEnr.get_student_portal_enrollment_context(self.student_b)
 
+        missing_enrollment = max(enr_a_main.id, enr_b_main.id) + 1000000
+        with self.assertRaises(AccessError) as hidden:
+            StuEnr.drop_enrollment(enr_b_main.id)
+        with self.assertRaises(AccessError) as absent:
+            StuEnr.drop_enrollment(missing_enrollment)
+        self.assertEqual(str(hidden.exception), str(absent.exception))
+
         # 7 & 8. Plain Internal & Plain Portal: 0 access on models and APIs
         for user in (self.internal, self.portal):
             for rec in (period_open, enr_a_main):
