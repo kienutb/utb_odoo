@@ -14,6 +14,7 @@
         'views/tbu_tuition_charge_views.xml',
         'views/tbu_tuition_billing_batch_views.xml',
         'views/account_move_views.xml',
+        'views/tbu_finance_import_wizard_views.xml',
         'views/tbu_finance_menus.xml',
         'views/tbu_finance_portal_templates.xml',
     ],

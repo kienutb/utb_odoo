@@ -20,4 +20,10 @@
               parent="menu_tbu_grading_root"
               action="action_tbu_grading_policy"
               sequence="30"/>
+    <menuitem id="menu_tbu_grade_import_wizard"
+              name="Import Điểm (CSV / Excel)"
+              parent="menu_tbu_grading_root"
+              action="action_tbu_grade_import_wizard"
+              sequence="40"
+              groups="tbu_base.group_tbu_academic_office"/>
 </odoo>

@@ -26,4 +26,11 @@
               action="action_tbu_portal_account_wizard"
               sequence="90"
               groups="tbu_base.group_tbu_academic_office,tbu_base.group_tbu_sys_admin"/>
+
+    <menuitem id="menu_tbu_people_import_wizard"
+              name="Import Sinh viên / Giảng viên"
+              parent="menu_tbu_people_root"
+              action="action_tbu_people_import_wizard"
+              sequence="95"
+              groups="tbu_base.group_tbu_academic_office"/>
 </odoo>

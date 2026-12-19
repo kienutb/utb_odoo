@@ -10,6 +10,7 @@
         'security/ir.access.csv',
         'views/tbu_course_views.xml',
         'views/tbu_curriculum_views.xml',
+        'views/tbu_curriculum_import_wizard_views.xml',
         'views/tbu_curriculum_menus.xml',
     ],
     'application': False,

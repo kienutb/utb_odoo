@@ -12,6 +12,7 @@
         'views/tbu_student_views.xml',
         'views/tbu_lecturer_views.xml',
         'views/tbu_admin_class_views.xml',
+        'views/tbu_people_import_wizard_views.xml',
         'views/tbu_people_menus.xml',
     ],
     'installable': True,

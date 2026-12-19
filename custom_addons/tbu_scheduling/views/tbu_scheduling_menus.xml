@@ -11,4 +11,7 @@
     <menuitem id="menu_tbu_auto_schedule_wizard" name="Xếp TKB tự động" parent="menu_tbu_scheduling_root"
               action="action_tbu_auto_schedule_wizard" sequence="30"
               groups="tbu_base.group_tbu_academic_office"/>
+    <menuitem id="menu_tbu_scheduling_import_wizard" name="Import Lớp &amp; Lịch học" parent="menu_tbu_scheduling_root"
+              action="action_tbu_scheduling_import_wizard" sequence="35"
+              groups="tbu_base.group_tbu_academic_office"/>
 </odoo>

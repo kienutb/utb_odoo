@@ -17,3 +17,7 @@ access_tbu_curriculum_group_faculty_leader,tbu.curriculum.group faculty_leader r
 access_tbu_curriculum_line_academic_office,tbu.curriculum.line academic_office,tbu.curriculum.line,tbu_base.group_tbu_academic_office,crud,
 access_tbu_curriculum_line_sys_admin,tbu.curriculum.line sys_admin read,tbu.curriculum.line,tbu_base.group_tbu_sys_admin,r,
 access_tbu_curriculum_line_faculty_leader,tbu.curriculum.line faculty_leader read own,tbu.curriculum.line,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
+access_tbu_curriculum_import_wizard_academic_office,tbu.curriculum.import.wizard academic_office,tbu.curriculum.import.wizard,tbu_base.group_tbu_academic_office,crud,"[('create_uid', '=', user.id)]"
+access_tbu_curriculum_import_wizard_owner_restriction,tbu.curriculum.import.wizard owner restriction,tbu.curriculum.import.wizard,,crud,"[('create_uid', '=', user.id)]"
+access_tbu_curriculum_import_line_academic_office,tbu.curriculum.import.line academic_office,tbu.curriculum.import.line,tbu_base.group_tbu_academic_office,crud,"[('wizard_id.create_uid', '=', user.id)]"
+access_tbu_curriculum_import_line_owner_restriction,tbu.curriculum.import.line owner restriction,tbu.curriculum.import.line,,crud,"[('wizard_id.create_uid', '=', user.id)]"

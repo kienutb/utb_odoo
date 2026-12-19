@@ -10,4 +10,7 @@
               action="action_tbu_course_equivalence" sequence="30"/>
     <menuitem id="menu_tbu_curriculum" name="Khung Chương trình đào tạo" parent="menu_tbu_curriculum_root"
               action="action_tbu_curriculum" sequence="40"/>
+    <menuitem id="menu_tbu_curriculum_import_wizard" name="Import Học phần &amp; CTĐT" parent="menu_tbu_curriculum_root"
+              action="action_tbu_curriculum_import_wizard" sequence="50"
+              groups="tbu_base.group_tbu_academic_office"/>
 </odoo>

@@ -13,6 +13,7 @@
         'views/tbu_grading_policy_views.xml',
         'views/tbu_grade_sheet_views.xml',
         'views/tbu_student_term_summary_views.xml',
+        'views/tbu_grade_import_wizard_views.xml',
         'views/tbu_grading_menus.xml',
         'views/tbu_grading_portal_templates.xml',
     ],

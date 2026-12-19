@@ -40,3 +40,9 @@ access_tbu_student_term_summary_academic_office,tbu.student.term.summary academi
 access_tbu_student_term_summary_sys_admin,tbu.student.term.summary sys_admin read,tbu.student.term.summary,tbu_base.group_tbu_sys_admin,r,
 access_tbu_student_term_summary_faculty_leader,tbu.student.term.summary faculty_leader read own,tbu.student.term.summary,tbu_base.group_tbu_faculty_leader,r,"[('faculty_id', 'in', user.tbu_faculty_ids.ids)]"
 access_tbu_student_term_summary_student,tbu.student.term.summary student read self,tbu.student.term.summary,tbu_base.group_tbu_student,r,"[('student_id.user_id', '=', user.id)]"
+access_tbu_grade_import_wizard_academic_office,tbu.grade.import.wizard academic_office,tbu.grade.import.wizard,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grade_import_wizard_lecturer,tbu.grade.import.wizard lecturer,tbu.grade.import.wizard,tbu_base.group_tbu_lecturer,crud,
+access_tbu_grade_import_wizard_owner_restriction,tbu.grade.import.wizard owner only,tbu.grade.import.wizard,,crud,"[('create_uid', '=', user.id)]"
+access_tbu_grade_import_line_academic_office,tbu.grade.import.line academic_office,tbu.grade.import.line,tbu_base.group_tbu_academic_office,crud,
+access_tbu_grade_import_line_lecturer,tbu.grade.import.line lecturer,tbu.grade.import.line,tbu_base.group_tbu_lecturer,crud,
+access_tbu_grade_import_line_owner_restriction,tbu.grade.import.line owner only,tbu.grade.import.line,,crud,"[('create_uid', '=', user.id)]"

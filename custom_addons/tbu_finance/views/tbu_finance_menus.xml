@@ -37,4 +37,10 @@
               parent="menu_tbu_finance_root"
               action="action_tbu_tuition_fee_schedule"
               sequence="50"/>
+    <menuitem id="menu_tbu_finance_import_wizard"
+              name="Import Biểu giá / Miễn giảm"
+              parent="menu_tbu_finance_root"
+              action="action_tbu_finance_import_wizard"
+              sequence="60"
+              groups="tbu_base.group_tbu_accountant"/>
 </odoo>

@@ -8,3 +8,7 @@ access_tbu_tuition_charge_sys_admin,tbu.tuition.charge sys_admin read,tbu.tuitio
 access_tbu_tuition_charge_student,tbu.tuition.charge student read posted self,tbu.tuition.charge,tbu_base.group_tbu_student,r,"[('student_id.user_id', '=', user.id), ('invoice_state', '=', 'posted')]"
 access_tbu_tuition_billing_batch_accountant,tbu.tuition.billing.batch accountant,tbu.tuition.billing.batch,tbu_base.group_tbu_accountant,crud,
 access_tbu_tuition_billing_batch_sys_admin,tbu.tuition.billing.batch sys_admin read,tbu.tuition.billing.batch,tbu_base.group_tbu_sys_admin,r,
+access_tbu_finance_import_wizard_accountant,tbu.finance.import.wizard accountant,tbu.finance.import.wizard,tbu_base.group_tbu_accountant,crud,
+access_tbu_finance_import_wizard_owner_restriction,tbu.finance.import.wizard owner only,tbu.finance.import.wizard,,crud,"[('create_uid', '=', user.id)]"
+access_tbu_finance_import_line_accountant,tbu.finance.import.line accountant,tbu.finance.import.line,tbu_base.group_tbu_accountant,crud,
+access_tbu_finance_import_line_owner_restriction,tbu.finance.import.line owner only,tbu.finance.import.line,,crud,"[('create_uid', '=', user.id)]"

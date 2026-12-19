@@ -13,3 +13,7 @@ access_tbu_auto_schedule_wizard_academic_office,tbu.auto.schedule.wizard academi
 access_tbu_auto_schedule_wizard_owner_restriction,tbu.auto.schedule.wizard owner only,tbu.auto.schedule.wizard,,crud,"[('create_uid', '=', user.id)]"
 access_tbu_auto_schedule_wizard_line_academic_office,tbu.auto.schedule.wizard.line academic_office,tbu.auto.schedule.wizard.line,tbu_base.group_tbu_academic_office,crud,
 access_tbu_auto_schedule_wizard_line_owner_restriction,tbu.auto.schedule.wizard.line owner only,tbu.auto.schedule.wizard.line,,crud,"[('create_uid', '=', user.id)]"
+access_tbu_scheduling_import_wizard_academic_office,tbu.scheduling.import.wizard academic_office,tbu.scheduling.import.wizard,tbu_base.group_tbu_academic_office,crud,
+access_tbu_scheduling_import_wizard_owner_restriction,tbu.scheduling.import.wizard owner only,tbu.scheduling.import.wizard,,crud,"[('create_uid', '=', user.id)]"
+access_tbu_scheduling_import_line_academic_office,tbu.scheduling.import.line academic_office,tbu.scheduling.import.line,tbu_base.group_tbu_academic_office,crud,
+access_tbu_scheduling_import_line_owner_restriction,tbu.scheduling.import.line owner only,tbu.scheduling.import.line,,crud,"[('create_uid', '=', user.id)]"
